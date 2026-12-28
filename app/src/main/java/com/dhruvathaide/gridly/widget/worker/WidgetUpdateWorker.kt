@@ -101,9 +101,9 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) : Coroutine
                 .enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
         }
 
+        /** Runs offline too: saved data fills the widgets, and one with nothing saved says so. */
         fun refreshNow(context: Context, policy: ExistingWorkPolicy) {
             val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
-                .setConstraints(online)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(REFRESH_WORK, policy, request)
