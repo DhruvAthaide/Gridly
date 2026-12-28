@@ -9,8 +9,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.work.ExistingWorkPolicy
-import com.dhruvathaide.gridly.ui.widget.GridlyGlanceWidget
-import com.dhruvathaide.gridly.ui.widget.GridlyWidgetReceiver
 import com.dhruvathaide.gridly.widget.worker.WidgetUpdateWorker
 
 /** Every home screen widget, with what the worker needs to find and redraw it. */
@@ -19,7 +17,7 @@ enum class WidgetKind(
     val createWidget: () -> GlanceAppWidget
 ) {
     NEXT_RACE(RaceCountdownWidgetReceiver::class.java, ::RaceCountdownWidget),
-    DRIVERS(GridlyWidgetReceiver::class.java, ::GridlyGlanceWidget),
+    DRIVERS(DriverStandingsWidgetReceiver::class.java, ::DriverStandingsWidget),
     TEAMS(ConstructorBattleWidgetReceiver::class.java, ::ConstructorBattleWidget),
     PIT_WALL(LivePitWallWidgetReceiver::class.java, ::LivePitWallWidget),
     NEWS(LatestIntelWidgetReceiver::class.java, ::LatestIntelWidget)

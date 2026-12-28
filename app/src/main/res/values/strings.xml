@@ -26,4 +26,6 @@
     <string name="widget_next_race_description">Countdown to the next Grand Prix</string>
     <string name="widget_teams_label">Constructors\' championship</string>
     <string name="widget_teams_description">Teams\' points after the last race</string>
+    <string name="widget_drivers_label">Drivers\' championship</string>
+    <string name="widget_drivers_description">The drivers\' standings, with your favourite picked out</string>
 </resources>
