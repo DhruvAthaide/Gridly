@@ -1,6 +1,7 @@
 package com.dhruvathaide.gridly.ui.dashboard.tabs
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.dashboard.Overview
 import com.dhruvathaide.gridly.ui.dashboard.PitWallViewModel
 import com.dhruvathaide.gridly.ui.dashboard.sessionItems
+import com.dhruvathaide.gridly.ui.design.CardShape
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.LocalSettings
@@ -114,8 +116,10 @@ private fun ConditionsLine(conditions: Conditions) {
 
 @Composable
 private fun ResultLine(row: ResultRow) {
+    val isFavourite: Boolean = row.driver.number == LocalSettings.current.favouriteDriver
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).cardSurface()
+            .then(if (isFavourite) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CardShape) else Modifier)
             .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically

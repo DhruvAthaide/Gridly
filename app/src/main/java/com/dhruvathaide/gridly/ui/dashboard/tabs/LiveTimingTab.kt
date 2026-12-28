@@ -37,6 +37,7 @@ import com.dhruvathaide.gridly.domain.TimeMark
 import com.dhruvathaide.gridly.ui.design.CardShape
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.FitText
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.TeamStripe
 import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.slantShape
@@ -53,6 +54,7 @@ import com.dhruvathaide.gridly.ui.theme.TextTertiary
 private const val NOTHING = "-"
 private const val MAX_COMPARED = 2
 private const val OUT_ALPHA = 0.5f
+private const val FAVOURITE_TINT = 0.16f
 
 /**
  * The timing screen: one row per car in running order. [compared] holds the car numbers picked for
@@ -95,11 +97,15 @@ private fun TimingRow(row: LiveDriver, isCompared: Boolean, onToggle: () -> Unit
         if (isCompared) MaterialTheme.colorScheme.primary else Color.Transparent,
         label = "compared"
     )
+    // A tint, because the outline already marks the cars picked for comparison.
+    val isFavourite: Boolean = row.driver.number == LocalSettings.current.favouriteDriver
+    val tint: Color = if (isFavourite) MaterialTheme.colorScheme.primary.copy(alpha = FAVOURITE_TINT) else Color.Transparent
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .cardSurface()
+            .background(tint)
             .border(2.dp, outline, CardShape)
             .toggleable(value = isCompared, onValueChange = { onToggle() })
             .alpha(if (row.isOut) OUT_ALPHA else 1f)
