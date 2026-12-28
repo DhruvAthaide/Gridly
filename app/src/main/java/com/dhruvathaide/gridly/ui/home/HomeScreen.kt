@@ -121,7 +121,7 @@ private fun Wordmark() {
 
 @Composable
 private fun NextSection(schedule: LoadState<Calendar>, onRetry: () -> Unit, onOpenLive: () -> Unit, modifier: Modifier) {
-    LoadContent(schedule, onRetry, modifier, loading = { Skeleton(300.dp, Modifier.fillMaxWidth()) }) { calendar ->
+    LoadContent(settled(schedule), onRetry, modifier, loading = { Skeleton(300.dp, Modifier.fillMaxWidth()) }) { calendar ->
         val next: Session? = calendar.selection.current
         if (next == null) {
             EmptyPanel("Season complete", "The next season's calendar isn't published yet.", Modifier.fillMaxWidth())
@@ -129,6 +129,16 @@ private fun NextSection(schedule: LoadState<Calendar>, onRetry: () -> Unit, onOp
             NextSessionCard(next, onRetry, onOpenLive, Modifier.fillMaxWidth())
         }
     }
+}
+
+/**
+ * "No next session" isn't known while next season's calendar is still on its way, or after it failed
+ * to arrive.
+ */
+private fun settled(schedule: LoadState<Calendar>): LoadState<Calendar> = when {
+    schedule !is LoadState.Ready || schedule.data.selection.current != null -> schedule
+    schedule.isRefreshing -> LoadState.Loading
+    else -> schedule.refreshError?.let { LoadState.Failed(it) } ?: schedule
 }
 
 @Composable

@@ -106,7 +106,13 @@ class SessionReminders(
 
     private suspend fun sessions(): List<Session>? {
         val state: LoadState<List<Session>>? =
-            withTimeoutOrNull(LOAD_LIMIT_MS) { repository.calendar().first { it !is LoadState.Loading } }
+            withTimeoutOrNull(LOAD_LIMIT_MS) {
+                // One season can arrive before the next, so a calendar with nothing ahead isn't final yet.
+                repository.calendar().first { state ->
+                    state is LoadState.Failed || state is LoadState.Ready &&
+                        (!state.isRefreshing || state.data.any { it.start > Instant.now() })
+                }
+            }
         if (state !is LoadState.Ready) {
             // The next app launch sets the alarm again.
             Log.w(TAG, "calendar_unavailable")
