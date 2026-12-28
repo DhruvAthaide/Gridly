@@ -1,79 +1,50 @@
 package com.dhruvathaide.gridly.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+import androidx.compose.ui.graphics.luminance
 
-private val DarkColorScheme = darkColorScheme(
-    primary = F1Red,
-    secondary = CyberCyan,
-    tertiary = SafetyYellow,
-    background = DarkAsphalt,
-    surface = CarbonFiber,
-    surfaceVariant = SurfaceElevated,
-    onPrimary = Color.White,
-    onSecondary = Color.Black,
-    onTertiary = Color.Black,
-    onBackground = TextPrimary,
-    onSurface = TextPrimary,
-    onSurfaceVariant = TextSecondary,
-    outline = BorderSubtle,
-    outlineVariant = BorderMedium,
-)
+/** The accent saved in settings, as "RRGGBB"; also used for OpenF1 team colours. */
+fun colorFromHex(hex: String?, ifUnreadable: Color): Color {
+    val value: Long = hex?.removePrefix("#")?.takeIf { it.length == 6 }?.toLongOrNull(16) ?: return ifUnreadable
+    return Color(0xFF000000 or value)
+}
 
-private val LightColorScheme = lightColorScheme(
-    primary = F1Red,
-    secondary = CyberCyan,
-    tertiary = SafetyYellow,
-    background = Color(0xFFF5F5F5),
-    surface = Color.White,
-    onPrimary = Color.White,
-    onSecondary = Color.Black,
-    onTertiary = Color.Black,
-    onBackground = Color.Black,
-    onSurface = Color.Black,
-)
+/** Black or white, whichever reads better on [background]. */
+fun contentColorOn(background: Color): Color =
+    if (background.luminance() > 0.3f) Color.Black else Color.White
 
+/** The app is dark only: it is designed around timing screens and team colours. */
 @Composable
-fun GridlyTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = DarkAsphalt.toArgb()
-            window.navigationBarColor = DarkAsphalt.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = false
-        }
-    }
-
+fun GridlyTheme(accent: Color, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = darkColorScheme(
+            primary = accent,
+            onPrimary = contentColorOn(accent),
+            primaryContainer = accent.copy(alpha = 0.22f),
+            onPrimaryContainer = TextPrimary,
+            secondary = CyberCyan,
+            onSecondary = Color.Black,
+            secondaryContainer = SurfaceHighlight,
+            onSecondaryContainer = TextPrimary,
+            tertiary = SafetyYellow,
+            onTertiary = Color.Black,
+            background = DarkAsphalt,
+            onBackground = TextPrimary,
+            surface = DarkAsphalt,
+            onSurface = TextPrimary,
+            surfaceVariant = SurfaceElevated,
+            onSurfaceVariant = TextSecondary,
+            surfaceContainerLowest = DarkAsphalt,
+            surfaceContainerLow = CarbonFiber,
+            surfaceContainer = CarbonFiber,
+            surfaceContainerHigh = SurfaceElevated,
+            surfaceContainerHighest = SurfaceHighlight,
+            outline = BorderMedium,
+            outlineVariant = BorderSubtle
+        ),
         typography = F1Typography,
         content = content
     )
