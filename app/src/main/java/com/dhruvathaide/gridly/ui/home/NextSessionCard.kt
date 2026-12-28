@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import com.dhruvathaide.gridly.domain.SessionPhase
 import com.dhruvathaide.gridly.domain.countdown
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
+import com.dhruvathaide.gridly.domain.isInLiveWindow
 import com.dhruvathaide.gridly.domain.phase
 import com.dhruvathaide.gridly.ui.design.CardShape
 import com.dhruvathaide.gridly.ui.design.TrackOutline
@@ -52,7 +54,7 @@ import java.time.ZoneId
 
 /** The next session, or the one running now, with a countdown in the viewer's own time. */
 @Composable
-fun NextSessionCard(session: Session, onFinished: () -> Unit, modifier: Modifier) {
+fun NextSessionCard(session: Session, onFinished: () -> Unit, onOpenLive: () -> Unit, modifier: Modifier) {
     val now: Instant = rememberNow()
     val phase: SessionPhase = session.phase(now)
     LaunchedEffect(session.key, phase) {
@@ -93,6 +95,9 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, modifier: Modifier
             modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp).aspectRatio(2.2f, matchHeightConstraintsFirst = false)
         )
         if (phase == SessionPhase.UPCOMING) CountdownRow(countdown(now, session.start))
+        if (session.isInLiveWindow(now)) {
+            Button(onClick = onOpenLive, modifier = Modifier.fillMaxWidth()) { Text("OPEN LIVE TIMING") }
+        }
     }
 }
 

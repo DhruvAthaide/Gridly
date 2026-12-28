@@ -102,7 +102,9 @@ fun GridlyShell(online: Flow<Boolean>, request: OpenRequest?, onRequestHandled: 
                             contentKey = { it.name }
                         ) { current ->
                             tabStates.SaveableStateProvider(current.name) {
-                                TabContent(current, requestedTable, { requestedTable = null }) { articleUrl = it }
+                                TabContent(current, requestedTable, { requestedTable = null }, { tab = Tab.PIT_WALL }) {
+                                    articleUrl = it
+                                }
                             }
                         }
                     }
@@ -130,9 +132,15 @@ fun GridlyShell(online: Flow<Boolean>, request: OpenRequest?, onRequestHandled: 
 }
 
 @Composable
-private fun TabContent(tab: Tab, requestedTable: Table?, onTableShown: () -> Unit, onOpenArticle: (String) -> Unit) {
+private fun TabContent(
+    tab: Tab,
+    requestedTable: Table?,
+    onTableShown: () -> Unit,
+    onOpenPitWall: () -> Unit,
+    onOpenArticle: (String) -> Unit
+) {
     when (tab) {
-        Tab.HOME -> HomeScreen(onNewsClick = onOpenArticle)
+        Tab.HOME -> HomeScreen(onNewsClick = onOpenArticle, onOpenLive = onOpenPitWall)
         Tab.PIT_WALL -> PitWallScreen()
         Tab.STANDINGS -> StandingsScreen(requestedTable, onTableShown)
         Tab.CIRCUIT -> CircuitScreen()

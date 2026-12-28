@@ -49,7 +49,7 @@ import com.dhruvathaide.gridly.ui.theme.TextPrimary
 private val TWO_COLUMNS_FROM: Dp = 640.dp
 
 @Composable
-fun HomeScreen(onNewsClick: (String) -> Unit) {
+fun HomeScreen(onNewsClick: (String) -> Unit, onOpenLive: () -> Unit) {
     val viewModel: HomeViewModel = viewModel()
     val schedule: LoadState<Calendar> by viewModel.schedule.collectAsStateWithLifecycle()
     val lastRace: LoadState<ForSession<List<ResultRow>>?> by viewModel.lastRace.collectAsStateWithLifecycle()
@@ -70,12 +70,12 @@ fun HomeScreen(onNewsClick: (String) -> Unit) {
             if (twoColumns) {
                 item(key = "race") {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        NextSection(schedule, viewModel::retry, Modifier.weight(1f))
+                        NextSection(schedule, viewModel::retry, onOpenLive, Modifier.weight(1f))
                         if (raceKnown) LastRaceSection(lastRace, viewModel::retry, Modifier.weight(1f))
                     }
                 }
             } else {
-                item(key = "next") { NextSection(schedule, viewModel::retry, Modifier.fillMaxWidth()) }
+                item(key = "next") { NextSection(schedule, viewModel::retry, onOpenLive, Modifier.fillMaxWidth()) }
                 if (raceKnown) item(key = "last") { LastRaceSection(lastRace, viewModel::retry, Modifier.fillMaxWidth()) }
             }
             item(key = "news-header") {
@@ -107,13 +107,13 @@ private fun Wordmark() {
 }
 
 @Composable
-private fun NextSection(schedule: LoadState<Calendar>, onRetry: () -> Unit, modifier: Modifier) {
+private fun NextSection(schedule: LoadState<Calendar>, onRetry: () -> Unit, onOpenLive: () -> Unit, modifier: Modifier) {
     LoadContent(schedule, onRetry, modifier, loading = { Skeleton(300.dp, Modifier.fillMaxWidth()) }) { calendar ->
         val next: Session? = calendar.selection.current
         if (next == null) {
             EmptyPanel("Season complete", "The next season's calendar isn't published yet.", Modifier.fillMaxWidth())
         } else {
-            NextSessionCard(next, onRetry, Modifier.fillMaxWidth())
+            NextSessionCard(next, onRetry, onOpenLive, Modifier.fillMaxWidth())
         }
     }
 }
