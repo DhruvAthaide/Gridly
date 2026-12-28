@@ -12,8 +12,8 @@ data class TelemetryDto(
     @SerialName("throttle") val throttle: Int,
     @SerialName("brake") val brake: Int,
     @SerialName("rpm") val rpm: Int,
-    @SerialName("gear") val gear: Int,
-    @SerialName("drs") val drs: Int
+    @SerialName("n_gear") val gear: Int,
+    @SerialName("drs") val drs: Int?
 )
 
 @Serializable
@@ -43,7 +43,7 @@ data class DriverDto(
     @SerialName("team_name") val teamName: String,
     @SerialName("team_colour") val teamColour: String,
     @SerialName("headshot_url") val headshotUrl: String?,
-    @SerialName("country_code") val countryCode: String
+    @SerialName("country_code") val countryCode: String?
 )
 
 @Serializable
