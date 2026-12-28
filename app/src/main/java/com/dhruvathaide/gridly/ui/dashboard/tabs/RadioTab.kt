@@ -58,9 +58,7 @@ fun radioContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     val playback: Playback? by viewModel.playback.collectAsStateWithLifecycle()
     val is24Hour: Boolean = is24HourClock()
 
-    // A clip must not keep playing once its tab or the app is out of sight.
-    DisposableEffect(Unit) { onDispose { viewModel.stopRadio() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stopRadio() }
+    StopRadioWhenHidden(viewModel::stopRadio)
 
     return {
         sessionItems(state, viewModel::retry) { messages ->
@@ -79,8 +77,15 @@ fun radioContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     }
 }
 
+/** A clip must not keep playing once its tab or the app is out of sight. */
 @Composable
-private fun RadioRow(message: RadioMessage, status: PlaybackStatus?, is24Hour: Boolean, onToggle: () -> Unit) {
+fun StopRadioWhenHidden(onStop: () -> Unit) {
+    DisposableEffect(Unit) { onDispose { onStop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onStop() }
+}
+
+@Composable
+fun RadioRow(message: RadioMessage, status: PlaybackStatus?, is24Hour: Boolean, onToggle: () -> Unit) {
     val action: String = when (status) {
         null, PlaybackStatus.FAILED -> "Play"
         PlaybackStatus.LOADING -> "Cancel"

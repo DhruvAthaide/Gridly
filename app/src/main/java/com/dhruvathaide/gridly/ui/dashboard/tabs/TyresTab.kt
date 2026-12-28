@@ -63,7 +63,7 @@ fun tyresContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
             if (tyres.rows.isEmpty()) {
                 item(key = "no-tyres") { EmptyPanel("No tyre data", "OpenF1 has no stints for this session.", Modifier.fillMaxWidth()) }
             } else {
-                item(key = "legend") { Legend() }
+                item(key = "legend") { CompoundLegend() }
                 items(tyres.rows, key = { "stints-${it.driver.number}" }) { StintRow(it, tyres.totalLaps, isRace) }
             }
         }
@@ -83,7 +83,7 @@ fun compoundColor(compound: Compound): Color = when (compound) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Legend() {
+fun CompoundLegend() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         listOf(Compound.SOFT, Compound.MEDIUM, Compound.HARD, Compound.INTERMEDIATE, Compound.WET).forEach {
             Text("● " + it.name.lowercase().replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.labelMedium, color = compoundColor(it))
@@ -92,7 +92,7 @@ private fun Legend() {
 }
 
 @Composable
-private fun StintRow(row: StrategyRow, totalLaps: Int, isRace: Boolean) {
+fun StintRow(row: StrategyRow, totalLaps: Int, isRace: Boolean) {
     val measurer: TextMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall
     val grown = remember(row.driver.number) { Animatable(0f) }
@@ -108,7 +108,7 @@ private fun StintRow(row: StrategyRow, totalLaps: Int, isRace: Boolean) {
     ) {
         Column(Modifier.widthIn(min = 44.dp)) {
             Text(row.driver.acronym, style = MaterialTheme.typography.titleSmall, color = TextPrimary, maxLines = 1)
-            Text(row.position?.let { "P$it" } ?: "—", style = MaterialTheme.typography.labelSmall, color = TextTertiary)
+            Text(row.position?.let { "P$it" } ?: "-", style = MaterialTheme.typography.labelSmall, color = TextTertiary)
         }
         Canvas(Modifier.weight(1f).height(26.dp).semantics { contentDescription = spoken }) {
             if (totalLaps <= 0) return@Canvas

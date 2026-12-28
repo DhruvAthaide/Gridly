@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dhruvathaide.gridly.domain.Conditions
 import com.dhruvathaide.gridly.domain.ControlMessage
+import com.dhruvathaide.gridly.domain.ControlSummary
 import com.dhruvathaide.gridly.domain.FlagKind
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.ResultRow
@@ -63,16 +64,7 @@ fun overviewContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
 }
 
 private fun LazyListScope.overviewItems(overview: Overview, is24Hour: Boolean) {
-    item(key = "summary") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("${overview.summary.safetyCars}", "Safety car", Modifier.weight(1f).fillMaxHeight())
-                StatTile("${overview.summary.virtualSafetyCars}", "Virtual SC", Modifier.weight(1f).fillMaxHeight())
-                StatTile("${overview.summary.redFlags}", "Red flags", Modifier.weight(1f).fillMaxHeight())
-            }
-            overview.conditions?.let { ConditionsLine(it) }
-        }
-    }
+    item(key = "summary") { SessionSummary(overview.summary, overview.conditions) }
     item(key = "classification-header") { SectionHeader("Classification", Modifier) {} }
     if (overview.result.isEmpty()) {
         item(key = "no-result") {
@@ -85,6 +77,19 @@ private fun LazyListScope.overviewItems(overview: Overview, is24Hour: Boolean) {
         item(key = "no-messages") { EmptyPanel("Quiet session", "Race control sent no messages.", Modifier.fillMaxWidth()) }
     }
     items(overview.messages) { ControlLine(it, is24Hour) }
+}
+
+/** Interruption counts over the session, with the weather underneath. */
+@Composable
+fun SessionSummary(summary: ControlSummary, conditions: Conditions?) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile("${summary.safetyCars}", "Safety car", Modifier.weight(1f).fillMaxHeight())
+            StatTile("${summary.virtualSafetyCars}", "Virtual SC", Modifier.weight(1f).fillMaxHeight())
+            StatTile("${summary.redFlags}", "Red flags", Modifier.weight(1f).fillMaxHeight())
+        }
+        conditions?.let { ConditionsLine(it) }
+    }
 }
 
 @Composable
@@ -107,7 +112,7 @@ private fun ResultLine(row: ResultRow) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = row.position?.toString() ?: "—",
+            text = row.position?.toString() ?: "-",
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary,
             textAlign = TextAlign.Center,
@@ -141,7 +146,7 @@ private fun ResultLine(row: ResultRow) {
 }
 
 @Composable
-private fun ControlLine(message: ControlMessage, is24Hour: Boolean) {
+fun ControlLine(message: ControlMessage, is24Hour: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).cardSurface(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -158,7 +163,7 @@ private fun ControlLine(message: ControlMessage, is24Hour: Boolean) {
     }
 }
 
-private fun flagColor(kind: FlagKind): Color = when (kind) {
+fun flagColor(kind: FlagKind): Color = when (kind) {
     FlagKind.GREEN -> NeonGreen
     FlagKind.YELLOW, FlagKind.SAFETY_CAR -> SafetyYellow
     FlagKind.RED, FlagKind.PENALTY -> F1Red
