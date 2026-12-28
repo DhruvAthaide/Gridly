@@ -1,365 +1,340 @@
 package com.dhruvathaide.gridly.ui.settings
 
+import android.text.format.Formatter
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dhruvathaide.gridly.R
-import com.dhruvathaide.gridly.data.MockDataProvider
-import com.dhruvathaide.gridly.ui.common.ResourceHelper
-import com.dhruvathaide.gridly.ui.theme.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhruvathaide.gridly.BuildConfig
+import com.dhruvathaide.gridly.data.news.NEWS_SOURCES
+import com.dhruvathaide.gridly.data.settings.DEFAULT_ACCENT_HEX
+import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.Driver
+import com.dhruvathaide.gridly.domain.LoadState
+import com.dhruvathaide.gridly.ui.common.ForSession
+import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
+import com.dhruvathaide.gridly.ui.design.DriverAvatar
+import com.dhruvathaide.gridly.ui.design.LoadContent
+import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
+import com.dhruvathaide.gridly.ui.design.SectionHeader
+import com.dhruvathaide.gridly.ui.design.Skeleton
+import com.dhruvathaide.gridly.ui.design.TeamLogo
+import com.dhruvathaide.gridly.ui.design.TeamStripe
+import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.theme.CarbonFiber
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import com.dhruvathaide.gridly.ui.theme.TextSecondary
+import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import com.dhruvathaide.gridly.ui.theme.colorFromHex
+
+private const val MAX_NAME_LENGTH = 24
+private const val FONT_LICENCE_ASSET = "licenses/titillium_web_ofl.txt"
+
+private data class Accent(val name: String, val hex: String)
 
 @Composable
 fun SettingsScreen() {
+    val viewModel: SettingsViewModel = viewModel()
+    val settings: Settings by viewModel.settings.collectAsStateWithLifecycle()
+    val drivers: LoadState<ForSession<List<Driver>>?> by viewModel.drivers.collectAsStateWithLifecycle()
+    val savedBytes: Long? by viewModel.savedBytes.collectAsStateWithLifecycle()
+    var editingName: Boolean by rememberSaveable { mutableStateOf(false) }
+    var choosingDriver: Boolean by rememberSaveable { mutableStateOf(false) }
+    var confirmingClear: Boolean by rememberSaveable { mutableStateOf(false) }
+    var showingLicence: Boolean by rememberSaveable { mutableStateOf(false) }
+    val field: List<Driver> = (drivers as? LoadState.Ready)?.data?.data.orEmpty()
+    val favourite: Driver? = field.firstOrNull { it.number == settings.favouriteDriver }
     val context = LocalContext.current
-    val currentThemeColorHex by ThemeManager.currentThemeColor.collectAsStateWithLifecycle()
-    val userName by ThemeManager.userName.collectAsStateWithLifecycle()
-    val userDriver by ThemeManager.userDriver.collectAsStateWithLifecycle()
-    val themeColor = Color(android.graphics.Color.parseColor("#$currentThemeColorHex"))
+    LaunchedEffect(Unit) { viewModel.measureSavedData() }
 
-    val prefs = remember { context.getSharedPreferences("gridly_prefs", android.content.Context.MODE_PRIVATE) }
-    var spoilersEnabled by remember { mutableStateOf(prefs.getBoolean("spoilers_enabled", true)) }
-    var imperialUnits by remember { mutableStateOf(prefs.getBoolean("imperial_units", false)) }
-    var notificationsEnabled by remember { mutableStateOf(prefs.getBoolean("notifications_enabled", true)) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DarkAsphalt)
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-        // Header
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(22.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(F1Red)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = "SETTINGS",
-                color = TextPrimary,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.sp
-            )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxSize(),
+            contentPadding = PaddingValues(SCREEN_PADDING),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item(key = "title") {
+                Text("SETTINGS", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
+            }
+            item(key = "profile") { Profile(settings.userName, favourite) { editingName = true } }
+            item(key = "driver-header") { SectionHeader("Favourite driver", Modifier) {} }
+            item(key = "driver") {
+                LoadContent(drivers, viewModel::retry, Modifier.fillMaxWidth(), loading = {
+                    Skeleton(56.dp, Modifier.fillMaxWidth())
+                }) {
+                    OutlinedButton(onClick = { choosingDriver = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(favourite?.fullName?.uppercase() ?: "CHOOSE A DRIVER", textAlign = TextAlign.Center)
+                    }
+                }
+            }
+            item(key = "colour-header") { SectionHeader("Team colour", Modifier) {} }
+            item(key = "colour") { AccentPicker(field, settings.accentHex, viewModel::setAccent) }
+            item(key = "news-header") { SectionHeader("News sources", Modifier) {} }
+            item(key = "news") { Sources(settings.mutedFeeds, viewModel::setFeedMuted) }
+            item(key = "data-header") { SectionHeader("Saved data", Modifier) {} }
+            item(key = "data") {
+                Column(Modifier.fillMaxWidth().cardSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val size: String = savedBytes?.let { Formatter.formatShortFileSize(context, it) } ?: "…"
+                    Text(
+                        "$size of races, standings and news is kept on this device so it opens without a connection.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                    OutlinedButton(onClick = { confirmingClear = true }) { Text("CLEAR SAVED DATA") }
+                }
+            }
+            item(key = "about") {
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Gridly ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text(
+                        "Made by Dhruv Athaide. Data from OpenF1 and the F1 live timing service. " +
+                            "An unofficial app, not affiliated with Formula 1.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextTertiary,
+                        textAlign = TextAlign.Center
+                    )
+                    TextButton(onClick = { showingLicence = true }) { Text("FONT LICENCE") }
+                }
+            }
         }
+    }
 
-        // Profile Card
-        ProfileCard(themeColor, userName, userDriver) { newName ->
-            ThemeManager.setUserName(context, newName)
+    if (editingName) {
+        NameDialog(settings.userName, { viewModel.setUserName(it); editingName = false }) { editingName = false }
+    }
+    if (choosingDriver) {
+        DriverChooser(field, settings.favouriteDriver, { viewModel.setFavouriteDriver(it); choosingDriver = false }) {
+            choosingDriver = false
         }
-
-        // Driver Picker
-        SectionHeader("CHOOSE YOUR DRIVER")
-        DriverPicker(selectedDriver = userDriver) { newDriver ->
-            ThemeManager.setUserDriver(context, newDriver)
+    }
+    if (confirmingClear) {
+        AlertDialog(
+            onDismissRequest = { confirmingClear = false },
+            title = { Text("Clear saved data?") },
+            text = { Text("Races and news will be downloaded again the next time you open them.") },
+            confirmButton = { TextButton(onClick = { viewModel.clearSavedData(); confirmingClear = false }) { Text("CLEAR") } },
+            dismissButton = { TextButton(onClick = { confirmingClear = false }) { Text("KEEP") } }
+        )
+    }
+    if (showingLicence) {
+        val licence: String = remember {
+            context.assets.open(FONT_LICENCE_ASSET).bufferedReader().use { it.readText() }
         }
-
-        // Theme Picker
-        SectionHeader("CHOOSE YOUR TEAM")
-        ThemePicker(currentThemeColorHex) { newColor ->
-            ThemeManager.setThemeColor(context, newColor)
-        }
-
-        // Preferences
-        SectionHeader("PREFERENCES")
-        SettingsToggle(
-            label = "Hide Spoilers",
-            description = "Blur race results until revealed",
-            checked = spoilersEnabled,
-            onCheckedChange = { spoilersEnabled = it; prefs.edit().putBoolean("spoilers_enabled", it).apply() },
-            themeColor = themeColor
+        AlertDialog(
+            onDismissRequest = { showingLicence = false },
+            title = { Text("Titillium Web") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(licence, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showingLicence = false }) { Text("CLOSE") } }
         )
-        SettingsToggle(
-            label = "Speed Units",
-            description = "Use Imperial (MPH) instead of KPH",
-            checked = imperialUnits,
-            onCheckedChange = { imperialUnits = it; prefs.edit().putBoolean("imperial_units", it).apply() },
-            themeColor = themeColor
-        )
-        SettingsToggle(
-            label = "Push Notifications",
-            description = "Get notified for race starts",
-            checked = notificationsEnabled,
-            onCheckedChange = { notificationsEnabled = it; prefs.edit().putBoolean("notifications_enabled", it).apply() },
-            themeColor = themeColor
-        )
-
-        // About
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Gridly v1.0.0",
-            color = TextTertiary,
-            fontSize = 12.sp,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = "Made with love by Dhruv Athaide",
-            color = TextDisabled,
-            fontSize = 12.sp,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(48.dp))
     }
 }
 
 @Composable
-fun ProfileCard(themeColor: Color, userName: String, userDriver: String, onNameChange: (String) -> Unit) {
-    var isEditing by remember { mutableStateOf(false) }
-    var editedName by remember { mutableStateOf(userName) }
-    val context = LocalContext.current
-    val avatarId = ResourceHelper.getDriverHeadshot(context, userDriver)
-
+private fun Profile(name: String, favourite: Driver?, onEdit: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(CarbonFiber)
-            .border(1.dp, BorderSubtle, RoundedCornerShape(14.dp))
+            .cardSurface()
+            .clickable(onClickLabel = "Change your name", role = Role.Button, onClick = onEdit)
             .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = avatarId),
-            contentDescription = "User Avatar",
-            modifier = Modifier
-                .size(60.dp)
-                .clip(CircleShape)
-                .border(2.dp, themeColor, CircleShape)
-                .background(SurfaceHighlight),
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-            alignment = Alignment.TopCenter
-        )
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column {
-            Text(
-                text = "F1 S. LICENSE",
-                color = themeColor,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
-
-            if (isEditing) {
-                OutlinedTextField(
-                    value = editedName,
-                    onValueChange = { editedName = it },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
-                        color = TextPrimary,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = themeColor,
-                        unfocusedBorderColor = TextTertiary,
-                        cursorColor = themeColor,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    ),
-                    trailingIcon = {
-                        IconButton(onClick = {
-                            onNameChange(editedName)
-                            isEditing = false
-                        }) {
-                            Icon(painterResource(id = R.drawable.ic_flag_checkered), contentDescription = "Save", tint = themeColor)
-                        }
-                    }
+        if (favourite != null) {
+            DriverAvatar(favourite, 64.dp, Modifier)
+        } else {
+            Box(
+                Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = name.trim().take(1).uppercase().ifEmpty { "+" },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = TextPrimary
                 )
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { isEditing = true }) {
-                    Text(
-                        text = userName,
-                        color = TextPrimary,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_settings),
-                        contentDescription = "Edit",
-                        tint = TextTertiary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
             }
+        }
+        Column(Modifier.weight(1f)) {
+            Text("SUPER LICENCE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = name.ifEmpty { "Add your name" },
+                style = MaterialTheme.typography.titleLarge,
+                color = if (name.isEmpty()) TextTertiary else TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = favourite?.let { "Supports ${it.shortName} · ${it.teamName}" } ?: "No favourite driver yet",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
+/** The default red, then each team in the latest race. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DriverPicker(selectedDriver: String, onDriverSelected: (String) -> Unit) {
-    val context = LocalContext.current
-    val drivers = remember { MockDataProvider.getDrivers() }
-
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp)
+private fun AccentPicker(field: List<Driver>, selected: String, onSelect: (String) -> Unit) {
+    val teams: List<Accent> = field
+        .mapNotNull { driver -> driver.teamColour?.let { Accent(driver.teamName, it.uppercase()) } }
+        .distinctBy { it.name }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(drivers) { driver ->
-            val surname = driver.fullName.substringAfter(" ")
-            val isSelected = surname.lowercase() == selectedDriver.lowercase()
-            val borderColor = if (isSelected) TextPrimary else Color.Transparent
-            val headshotId = ResourceHelper.getDriverHeadshot(context, surname)
+        (listOf(Accent("Gridly red", DEFAULT_ACCENT_HEX)) + teams).forEach { accent ->
+            AccentSwatch(accent, accent.hex.equals(selected, ignoreCase = true)) { onSelect(accent.hex) }
+        }
+    }
+}
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    modifier = Modifier
-                        .size(60.dp)
-                        .clip(CircleShape)
-                        .background(Color(android.graphics.Color.parseColor("#${driver.teamColour}")))
-                        .border(if (isSelected) 2.dp else 0.dp, borderColor, CircleShape)
-                        .clickable { onDriverSelected(surname.lowercase()) }
-                ) {
-                    Image(
-                        painter = painterResource(id = headshotId),
-                        contentDescription = surname,
-                        modifier = Modifier.fillMaxSize().offset(y = 4.dp),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                        alignment = Alignment.TopCenter
-                    )
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                if (isSelected) {
-                    Text(
-                        text = surname.uppercase(),
-                        color = TextPrimary,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-                }
+@Composable
+private fun AccentSwatch(accent: Accent, selected: Boolean, onSelect: () -> Unit) {
+    val colour: Color = colorFromHex(accent.hex, TextTertiary)
+    val ring: Color by animateColorAsState(if (selected) TextPrimary else Color.Transparent, label = "ring")
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .border(2.dp, ring, CircleShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .semantics { contentDescription = accent.name }
+            .padding(6.dp)
+            .clip(CircleShape)
+            .background(colour.copy(alpha = 0.28f))
+            .border(3.dp, colour, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (accent.hex == DEFAULT_ACCENT_HEX) {
+            Text("G", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+        } else {
+            TeamLogo(accent.name, 26.dp, Modifier)
+        }
+    }
+}
+
+@Composable
+private fun Sources(muted: Set<String>, onChange: (String, Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth().cardSurface().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        NEWS_SOURCES.forEach { source ->
+            val shown: Boolean = source.name !in muted
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = shown, role = Role.Switch) { onChange(source.name, !it) }
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(source.name, style = MaterialTheme.typography.bodyLarge, color = TextPrimary, modifier = Modifier.weight(1f))
+                Switch(checked = shown, onCheckedChange = null)
             }
         }
     }
 }
 
 @Composable
-fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        color = TextTertiary,
-        style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.padding(start = 4.dp)
+private fun NameDialog(current: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var name: String by rememberSaveable { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Your name") },
+        text = {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(MAX_NAME_LENGTH) }, singleLine = true)
+        },
+        confirmButton = { TextButton(onClick = { onSave(name) }) { Text("SAVE") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL") } }
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ThemePicker(currentHex: String, onThemeSelected: (String) -> Unit) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp)
-    ) {
-        items(ThemeManager.teams) { team ->
-            val isSelected = team.colorHex == currentHex
-            val color = Color(android.graphics.Color.parseColor("#${team.colorHex}"))
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
+private fun DriverChooser(drivers: List<Driver>, selected: Int?, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding(), containerColor = CarbonFiber) {
+        LazyColumn(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            items(drivers, key = { it.number }) { driver ->
+                Row(
                     modifier = Modifier
-                        .size(60.dp)
-                        .clip(CircleShape)
-                        .background(color.copy(alpha = 0.15f))
-                        .border(
-                            width = if (isSelected) 2.dp else 0.dp,
-                            color = if (isSelected) color else Color.Transparent,
-                            shape = CircleShape
-                        )
-                        .clickable { onThemeSelected(team.colorHex) },
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .selectable(selected = driver.number == selected, role = Role.RadioButton) { onPick(driver.number) }
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        painter = painterResource(id = team.logoId),
-                        contentDescription = team.name,
-                        modifier = Modifier.size(36.dp),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                    )
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                if (isSelected) {
-                    Text(text = team.name, color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    TeamStripe(teamColor(driver.teamColour))
+                    DriverAvatar(driver, 40.dp, Modifier)
+                    Column(Modifier.weight(1f)) {
+                        Text(driver.fullName, style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                        Text(driver.teamName, style = MaterialTheme.typography.bodySmall, color = TextTertiary)
+                    }
+                    if (driver.number == selected) {
+                        Text("✓", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun SettingsToggle(
-    label: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    themeColor: Color
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(CarbonFiber)
-            .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                color = TextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = description,
-                color = TextTertiary,
-                fontSize = 12.sp
-            )
-        }
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = themeColor,
-                uncheckedThumbColor = TextTertiary,
-                uncheckedTrackColor = SurfaceHighlight
-            )
-        )
     }
 }
