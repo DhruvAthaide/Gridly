@@ -1,0 +1,84 @@
+package com.dhruvathaide.gridly.data.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class Settings(
+    /** The name on the profile card; empty until the user sets one. */
+    val userName: String,
+    val favouriteDriver: Int?,
+    val accentHex: String,
+    /** Names of news sources the user switched off. Storing what is off keeps new sources on. */
+    val mutedFeeds: Set<String>
+)
+
+private const val PREFS_NAME = "gridly_settings"
+private const val KEY_DRIVER = "favourite_driver_number"
+private const val KEY_ACCENT = "accent_hex"
+private const val KEY_MUTED_FEEDS = "muted_feeds"
+private const val KEY_USER_NAME = "user_name"
+
+// Where versions before 1.1 kept the profile name and team colour.
+private const val OLD_PREFS_NAME = "gridly_prefs"
+private const val OLD_KEY_NAME = "user_name"
+private const val OLD_KEY_ACCENT = "theme_color"
+private const val OLD_DEFAULT_NAME = "Guest User"
+private const val OLD_DEFAULT_ACCENT = "FF1801"
+const val DEFAULT_ACCENT_HEX = "FF2D20"
+
+/** Connector for the app's saved preferences. */
+class SettingsStore(context: Context) {
+    private val prefs: SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    init {
+        adoptOldSettings(context.applicationContext.getSharedPreferences(OLD_PREFS_NAME, Context.MODE_PRIVATE))
+    }
+
+    private val state = MutableStateFlow(read())
+    val settings: StateFlow<Settings> = state.asStateFlow()
+
+    fun setUserName(name: String) {
+        val trimmed: String = name.trim()
+        prefs.edit { putString(KEY_USER_NAME, trimmed) }
+        state.update { it.copy(userName = trimmed) }
+    }
+
+    fun setFavouriteDriver(driverNumber: Int) {
+        prefs.edit { putInt(KEY_DRIVER, driverNumber) }
+        state.update { it.copy(favouriteDriver = driverNumber) }
+    }
+
+    fun setAccent(hex: String) {
+        prefs.edit { putString(KEY_ACCENT, hex) }
+        state.update { it.copy(accentHex = hex) }
+    }
+
+    fun setFeedMuted(name: String, muted: Boolean) {
+        val updated: Set<String> = state.value.mutedFeeds.let { if (muted) it + name else it - name }
+        prefs.edit { putStringSet(KEY_MUTED_FEEDS, updated) }
+        state.update { it.copy(mutedFeeds = updated) }
+    }
+
+    /** Copies the profile name and a chosen team colour once. The old favourite was a surname and is dropped. */
+    private fun adoptOldSettings(old: SharedPreferences) {
+        val name: String? = old.getString(OLD_KEY_NAME, null)?.takeIf { it != OLD_DEFAULT_NAME }
+        val accent: String? = old.getString(OLD_KEY_ACCENT, null)?.takeIf { it != OLD_DEFAULT_ACCENT }
+        prefs.edit {
+            if (name != null && !prefs.contains(KEY_USER_NAME)) putString(KEY_USER_NAME, name)
+            if (accent != null && !prefs.contains(KEY_ACCENT)) putString(KEY_ACCENT, accent)
+        }
+    }
+
+    private fun read(): Settings = Settings(
+        userName = prefs.getString(KEY_USER_NAME, null).orEmpty(),
+        favouriteDriver = if (prefs.contains(KEY_DRIVER)) prefs.getInt(KEY_DRIVER, 0) else null,
+        accentHex = prefs.getString(KEY_ACCENT, null) ?: DEFAULT_ACCENT_HEX,
+        mutedFeeds = prefs.getStringSet(KEY_MUTED_FEEDS, null)?.toSet() ?: emptySet()
+    )
+}
