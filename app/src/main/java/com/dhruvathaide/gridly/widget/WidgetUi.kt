@@ -167,3 +167,8 @@ abstract class SnapshotWidget : GlanceAppWidget() {
     @Composable
     protected abstract fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color)
 }
+
+/** Why a championship table is empty: the season hasn't started, or the figures aren't out. */
+fun noTableMessage(afterRace: String): String =
+    if (afterRace.isEmpty()) "The championship starts at the first race."
+    else "No standings published for the $afterRace yet."

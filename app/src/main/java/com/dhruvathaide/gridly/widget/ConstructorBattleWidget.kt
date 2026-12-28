@@ -51,7 +51,7 @@ class ConstructorBattleWidget : SnapshotWidget() {
             val rows: List<TeamLine> = section?.card?.rows.orEmpty()
             when {
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.TEAMS), openTable(context, Table.TEAMS))
-                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openTable(context, Table.TEAMS))
+                rows.isEmpty() -> WidgetMessage(noTableMessage(section.card.afterRace), openTable(context, Table.TEAMS))
                 else -> Table(rows)
             }
         }

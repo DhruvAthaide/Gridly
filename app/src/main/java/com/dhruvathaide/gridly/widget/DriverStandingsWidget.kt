@@ -34,7 +34,7 @@ class DriverStandingsWidget : SnapshotWidget() {
             val rows: List<DriverLine> = section?.card?.rows.orEmpty()
             when {
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.DRIVERS), openTable(context, Table.DRIVERS))
-                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openTable(context, Table.DRIVERS))
+                rows.isEmpty() -> WidgetMessage(noTableMessage(section.card.afterRace), openTable(context, Table.DRIVERS))
                 else -> LazyColumn(GlanceModifier.fillMaxSize()) {
                     items(rows, itemId = { it.number.toLong() }) { row ->
                         val name: String = if (LocalSize.current.width >= SURNAME_WIDTH) row.name else row.code

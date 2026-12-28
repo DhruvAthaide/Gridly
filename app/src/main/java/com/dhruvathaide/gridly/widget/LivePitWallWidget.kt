@@ -22,6 +22,9 @@ class LivePitWallWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LivePitWallWidget()
 }
 
+// Two missed refreshes.
+private const val LIVE_SHELF_LIFE_MS = 30L * 60L * 1_000L
+
 class LivePitWallWidget : SnapshotWidget() {
 
     @Composable
@@ -33,21 +36,23 @@ class LivePitWallWidget : SnapshotWidget() {
             when {
                 card == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.PIT_WALL), openTab(context, Tab.PIT_WALL))
                 card.title.isEmpty() -> WidgetMessage(card.status, openTab(context, Tab.PIT_WALL))
-                else -> Order(card, settings.favouriteDriver, accent)
+                else -> Order(card, section.asOfMs, settings.favouriteDriver, accent)
             }
         }
     }
 
     @Composable
-    private fun Order(card: PitWallCard, favourite: Int?, accent: Color) {
+    private fun Order(card: PitWallCard, asOfMs: Long, favourite: Int?, accent: Color) {
         val context: Context = LocalContext.current
+        // A running order that stopped updating must not keep calling itself live.
+        val isOutOfDate: Boolean = card.isLive && System.currentTimeMillis() - asOfMs > LIVE_SHELF_LIFE_MS
         LazyColumn(GlanceModifier.fillMaxSize()) {
             item {
                 Text(card.title, style = textStyle(TextPrimary, 13.sp, FontWeight.Bold), maxLines = 1)
             }
             item {
-                val statusColour: Color = if (card.isLive) accent else TextSecondary
-                Text(card.status, style = textStyle(statusColour, 11.sp, FontWeight.Bold), maxLines = 1)
+                val statusColour: Color = if (card.isLive && !isOutOfDate) accent else TextSecondary
+                Text(if (isOutOfDate) "Out of date, tap ↻ to refresh" else card.status, style = textStyle(statusColour, 11.sp, FontWeight.Bold), maxLines = 1)
             }
             items(card.rows, itemId = { it.number.toLong() }) { row ->
                 ListRow(

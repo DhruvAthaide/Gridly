@@ -71,6 +71,8 @@ class RaceCountdownWidget : SnapshotWidget() {
             Text(startLabel(context, grandPrix.startMs), style = textStyle(TextSecondary, 12.sp, FontWeight.Normal))
             Spacer(GlanceModifier.height(4.dp))
             when {
+                Instant.now().toEpochMilli() > grandPrix.endMs ->
+                    Text("Finished", style = textStyle(TextSecondary, 20.sp, FontWeight.Bold))
                 remaining.isNegative -> Text("Underway", style = textStyle(accent, 24.sp, FontWeight.Bold))
                 remaining < TICKING_WINDOW -> TickingClock(context, remaining, accent)
                 else -> Text(
