@@ -28,6 +28,9 @@ fun lapWindow(lap: LapDto): LapWindow? {
     return LapWindow(from.toString(), from.plusMillis((duration * 1_000).toLong()).toString())
 }
 
+/** In practice and qualifying only laps within 107% of the best are flying laps; the rest set the tyres up. */
+fun flyingLapLimit(times: List<Double>): Double? = times.minOrNull()?.let { it * RACING_LIMIT }
+
 /** The highest lap time worth keeping on a chart's axis, so that slow laps don't flatten the rest. */
 fun racingLimit(times: List<Double>): Double? {
     if (times.isEmpty()) return null

@@ -37,6 +37,7 @@ import com.dhruvathaide.gridly.domain.Compound
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.StintBar
 import com.dhruvathaide.gridly.domain.StrategyRow
+import com.dhruvathaide.gridly.domain.dataOrNull
 import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.dashboard.PitWallViewModel
 import com.dhruvathaide.gridly.ui.dashboard.Tyres
@@ -55,17 +56,21 @@ import com.dhruvathaide.gridly.ui.theme.contentColorOn
 @Composable
 fun tyresContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     val state: LoadState<ForSession<Tyres>?> by viewModel.tyres.collectAsStateWithLifecycle()
+    // Outside races a stint is a run on track, not the gap between two pit stops.
+    val isRace: Boolean = state.dataOrNull()?.session?.awardsPoints == true
     return {
         sessionItems(state, viewModel::retry) { tyres ->
             if (tyres.rows.isEmpty()) {
                 item(key = "no-tyres") { EmptyPanel("No tyre data", "OpenF1 has no stints for this session.", Modifier.fillMaxWidth()) }
             } else {
                 item(key = "legend") { Legend() }
-                items(tyres.rows, key = { "stints-${it.driver.number}" }) { StintRow(it, tyres.totalLaps) }
+                items(tyres.rows, key = { "stints-${it.driver.number}" }) { StintRow(it, tyres.totalLaps, isRace) }
             }
         }
     }
 }
+
+private fun counted(count: Int, noun: String): String = if (count == 1) "1 $noun" else "$count ${noun}s"
 
 fun compoundColor(compound: Compound): Color = when (compound) {
     Compound.SOFT -> SoftRed
@@ -87,7 +92,7 @@ private fun Legend() {
 }
 
 @Composable
-private fun StintRow(row: StrategyRow, totalLaps: Int) {
+private fun StintRow(row: StrategyRow, totalLaps: Int, isRace: Boolean) {
     val measurer: TextMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall
     val grown = remember(row.driver.number) { Animatable(0f) }
@@ -120,7 +125,7 @@ private fun StintRow(row: StrategyRow, totalLaps: Int) {
             }
         }
         Text(
-            text = if (row.stops == 1) "1 stop" else "${row.stops} stops",
+            text = if (isRace) counted(row.stops, "stop") else counted(row.stints.size, "run"),
             style = MaterialTheme.typography.labelSmall,
             color = TextTertiary
         )

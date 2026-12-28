@@ -24,6 +24,8 @@ import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.GapPoint
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.StintBar
+import com.dhruvathaide.gridly.domain.dataOrNull
+import com.dhruvathaide.gridly.domain.flyingLapLimit
 import com.dhruvathaide.gridly.domain.formatDuration
 import com.dhruvathaide.gridly.domain.racingLimit
 import com.dhruvathaide.gridly.ui.common.ForSession
@@ -45,7 +47,10 @@ import com.dhruvathaide.gridly.ui.theme.TextTertiary
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val CHARTS: List<String> = listOf("Times", "Places", "Gap", "Wear")
+private enum class Chart(val label: String) { TIMES("Times"), PLACES("Places"), GAP("Gap"), WEAR("Wear") }
+
+/** Running order and gaps to a leader only mean something in a race. */
+private val TIMED_CHARTS: List<Chart> = listOf(Chart.TIMES, Chart.WEAR)
 private val CHART_HEIGHT = 280.dp
 
 @Composable
@@ -55,6 +60,10 @@ fun lapsContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     var chart: Int by rememberSaveable { mutableIntStateOf(0) }
     var wearDriver: Int by rememberSaveable { mutableIntStateOf(0) }
 
+    val offered: List<Chart> =
+        if (state.dataOrNull()?.session?.awardsPoints == true) Chart.entries else TIMED_CHARTS
+    val shown: Int = chart.coerceAtMost(offered.lastIndex)
+
     return {
         sessionItems(state, viewModel::retry) { charts ->
             if (charts.drivers.isEmpty()) {
@@ -63,19 +72,19 @@ fun lapsContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
                 item(key = "drivers") {
                     DriverChips(charts) { number -> viewModel.toggleChartDriver(number, charts.selected.map { it.number }) }
                 }
-                item(key = "chart-tabs") { SegmentedTabs(CHARTS, chart, { chart = it }, Modifier) }
+                item(key = "chart-tabs") { SegmentedTabs(offered.map { it.label }, shown, { chart = it }, Modifier) }
                 item(key = "chart") {
                     Column(
                         Modifier.fillMaxWidth().cardSurface().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         // Each chart keeps its own touch cursor and draw-in animation.
-                        key(chart) {
-                            when (chart) {
-                                0 -> LapTimes(charts)
-                                1 -> Places(charts)
-                                2 -> Gaps(charts, gaps)
-                                else -> Wear(charts, wearDriver) { wearDriver = it }
+                        key(offered[shown]) {
+                            when (offered[shown]) {
+                                Chart.TIMES -> LapTimes(charts, isRace = offered.size == Chart.entries.size)
+                                Chart.PLACES -> Places(charts)
+                                Chart.GAP -> Gaps(charts, gaps)
+                                Chart.WEAR -> Wear(charts, wearDriver) { wearDriver = it }
                             }
                         }
                     }
@@ -115,14 +124,18 @@ private fun seriesFor(selected: List<Driver>, points: (Driver) -> List<Offset>):
     }
 
 @Composable
-private fun LapTimes(charts: Charts) {
-    val laps: Map<Int, List<LapDto>> = charts.timing.laps.filter { it.lapDuration != null }.groupBy { it.driverNumber }
+private fun LapTimes(charts: Charts, isRace: Boolean) {
+    val flying: Double? = if (isRace) null else flyingLapLimit(charts.timing.laps.mapNotNull { it.lapDuration })
+    val laps: Map<Int, List<LapDto>> = charts.timing.laps
+        .filter { lap -> lap.lapDuration?.let { flying == null || it <= flying } == true }
+        .groupBy { it.driverNumber }
     val series: List<ChartSeries> = seriesFor(charts.selected) { driver ->
         laps[driver.number].orEmpty().sortedBy { it.lapNumber }
             .map { Offset(it.lapNumber.toFloat(), requireNotNull(it.lapDuration).toFloat()) }
     }
     val times: List<Double> = charts.selected.flatMap { laps[it.number].orEmpty() }.mapNotNull { it.lapDuration }
-    val slowest: Double = racingLimit(times) ?: return NothingToChart("None of these drivers set a lap time.")
+    val slowest: Double = (if (isRace) racingLimit(times) else times.maxOrNull())
+        ?: return NothingToChart("None of these drivers set a lap time.")
     val lastLap: Float = series.maxOf { line -> line.points.lastOrNull()?.x ?: 1f }
     LineChart(
         series = series,
@@ -133,7 +146,9 @@ private fun LapTimes(charts: Charts) {
         height = CHART_HEIGHT,
         modifier = Modifier.fillMaxWidth()
     )
-    Text("Pit and safety car laps run off the top of the chart.", style = MaterialTheme.typography.labelSmall, color = TextTertiary)
+    val note: String =
+        if (isRace) "Pit and safety car laps run off the top of the chart." else "Flying laps only, within 107% of the fastest."
+    Text(note, style = MaterialTheme.typography.labelSmall, color = TextTertiary)
 }
 
 @Composable
