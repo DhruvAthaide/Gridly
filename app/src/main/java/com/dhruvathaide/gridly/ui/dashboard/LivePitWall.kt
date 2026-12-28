@@ -214,7 +214,7 @@ private fun LiveHeader(
             Text(title, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.weight(1f))
             Spacer(Modifier.size(8.dp))
             if (onReplay != null) {
-                TextButton(onClick = onReplay) { Text("REPLAY") }
+                TextButton(onClick = onReplay) { Text("LAST SESSION") }
             }
         }
     }

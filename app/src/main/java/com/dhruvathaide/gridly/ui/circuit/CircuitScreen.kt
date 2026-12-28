@@ -107,7 +107,8 @@ private fun WeekendContent(weekend: Weekend, history: CircuitHistory?) {
         Column {
             Text(event.circuitName.uppercase(), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
             Text(
-                text = listOf(event.location, event.countryName).filter { it.isNotEmpty() }.distinct().joinToString(", "),
+                text = "${event.meetingName} · " +
+                    listOf(event.location, event.countryName).filter { it.isNotEmpty() }.distinct().joinToString(", "),
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary
             )
@@ -154,7 +155,7 @@ private fun Schedule(sessions: List<Session>) {
                     text = when (phase) {
                         SessionPhase.UPCOMING -> "UPCOMING"
                         SessionPhase.IN_PROGRESS -> "LIVE"
-                        SessionPhase.FINISHED -> "DONE"
+                        SessionPhase.FINISHED -> "FINISHED"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (phase == SessionPhase.IN_PROGRESS) TextPrimary else TextSecondary,

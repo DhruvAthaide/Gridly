@@ -176,7 +176,7 @@ private fun Header(
                     Modifier.clip(slantShape(6.dp)).background(SurfaceElevated)
                         .padding(start = 10.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
                 ) {
-                    Text("REPLAY", style = MaterialTheme.typography.labelMedium, color = TextPrimary)
+                    Text("FINISHED", style = MaterialTheme.typography.labelMedium, color = TextPrimary)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -189,7 +189,7 @@ private fun Header(
         }
         if (session != null) {
             Text(
-                text = "${session.circuitName} · ${session.name} · ${formatDay(session.start, ZoneId.systemDefault())} ${session.year}",
+                text = "${session.meetingName} · ${session.name} · ${formatDay(session.start, ZoneId.systemDefault())} ${session.year}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary
             )
