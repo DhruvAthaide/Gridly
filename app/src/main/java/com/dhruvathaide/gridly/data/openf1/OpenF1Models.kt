@@ -23,6 +23,13 @@ inline fun <reified T> decodeRows(source: String, body: String): List<T> =
         throw OpenF1DecodeException(source, e)
     }
 
+/** A race weekend or test, under the name it is known by. */
+@Serializable
+data class MeetingDto(
+    @SerialName("meeting_key") val meetingKey: Int,
+    @SerialName("meeting_name") val meetingName: String
+)
+
 @Serializable
 data class SessionDto(
     @SerialName("session_key") val sessionKey: Int,

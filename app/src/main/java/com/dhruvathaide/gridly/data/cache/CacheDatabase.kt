@@ -27,6 +27,7 @@ data class CachedResponseEntity(
 data class OpenedSessionEntity(
     @PrimaryKey val sessionKey: Int,
     val meetingKey: Int,
+    val meetingName: String,
     val sessionName: String,
     val sessionType: String,
     val location: String?,
@@ -62,6 +63,7 @@ interface CacheDao {
         "SELECT cached_response.* FROM cached_response " +
             "LEFT JOIN opened_session ON opened_session.sessionKey = cached_response.sessionKey " +
             "WHERE cached_response.requestKey NOT LIKE 'sessions?%' " +
+            "AND cached_response.requestKey NOT LIKE 'meetings?%' " +
             "ORDER BY COALESCE(opened_session.lastOpenedAtMs, cached_response.fetchedAtMs) ASC LIMIT :limit"
     )
     suspend fun evictable(limit: Int): List<CachedResponseEntity>

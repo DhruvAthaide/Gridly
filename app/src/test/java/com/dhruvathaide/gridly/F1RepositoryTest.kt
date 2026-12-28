@@ -127,7 +127,7 @@ class F1RepositoryTest {
     }
 
     private fun session(start: Instant, end: Instant): Session = Session(
-        key = 11436, meetingKey = 1302, name = "Race", type = "Race", location = "Yas Island",
+        key = 11436, meetingKey = 1302, meetingName = "Abu Dhabi Grand Prix", name = "Race", type = "Race", location = "Yas Island",
         countryName = "United Arab Emirates", circuitKey = 70, circuitName = "Yas Marina Circuit",
         start = start, end = end, trackOffset = ZoneOffset.ofHours(4), year = 2026, isCancelled = false
     )

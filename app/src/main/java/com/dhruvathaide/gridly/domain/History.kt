@@ -15,12 +15,9 @@ fun pastEvents(sessions: List<Session>, now: Instant): List<PastEvent> =
         .groupBy { it.meetingKey }
         .map { (meetingKey, held) ->
             val first: Session = held.first()
-            // Test days are numbered, not named after a session.
-            val testing: Boolean = held.all { it.name.startsWith("Day ") }
-            val country: String = first.countryName.ifEmpty { first.location }
             PastEvent(
                 meetingKey = meetingKey,
-                title = if (testing) "$country Testing" else "$country Grand Prix",
+                title = first.meetingName,
                 place = first.circuitName,
                 sessions = held
             )

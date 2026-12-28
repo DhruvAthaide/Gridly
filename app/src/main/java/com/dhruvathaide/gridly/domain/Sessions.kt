@@ -10,6 +10,8 @@ import java.time.ZoneOffset
 data class Session(
     val key: Int,
     val meetingKey: Int,
+    /** "Las Vegas Grand Prix" or "Pre-Season Testing". */
+    val meetingName: String,
     val name: String,
     val type: String,
     val location: String,
@@ -26,10 +28,19 @@ data class Session(
     val awardsPoints: Boolean get() = type == "Race"
     val isQualifying: Boolean get() = type == "Qualifying"
 
-    /** "Qatar Grand Prix", "Qatar Sprint", "Qatar Qualifying". */
+    /** "Qatar Grand Prix", "Qatar Sprint", "Qatar Qualifying", "Pre-Season Testing · Day 1". */
     val title: String
-        get() = "${countryName.ifEmpty { location }} ${if (name == "Race") "Grand Prix" else name}"
+        get() = when {
+            !meetingName.endsWith(GRAND_PRIX) -> "$meetingName · $name"
+            name == "Race" -> meetingName
+            else -> "${meetingName.removeSuffix(GRAND_PRIX)} $name"
+        }
 }
+
+private const val GRAND_PRIX = " Grand Prix"
+
+/** What a session's weekend is called when OpenF1 lists no meeting for it. */
+fun grandPrixOf(session: Session): String = session.countryName.ifEmpty { session.location } + GRAND_PRIX
 
 private val SETTLE_TIME: Duration = Duration.ofDays(1)
 
@@ -58,9 +69,10 @@ fun Session.phase(now: Instant): SessionPhase = when {
     else -> SessionPhase.FINISHED
 }
 
-fun SessionDto.toSession(): Session = Session(
+fun SessionDto.toSession(meetingName: String): Session = Session(
     key = sessionKey,
     meetingKey = meetingKey,
+    meetingName = meetingName,
     name = sessionName,
     type = sessionType,
     location = location.orEmpty(),

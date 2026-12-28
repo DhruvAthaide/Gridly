@@ -54,12 +54,23 @@ class OpenF1ContractTest {
     fun `between seasons the current session is next year's first and the last one is the finale`() {
         val sessions = listOf("sessions_2026", "sessions_2027")
             .flatMap { decodeRows<SessionDto>(it, fixture("$it.json")) }
-            .map { it.toSession() }
+            .map { it.toSession("Bahrain Grand Prix") }
 
         val selection = selectSessions(sessions, Instant.parse("2026-12-28T12:00:00Z"))
 
         assertEquals(2027, selection.current?.year)
         assertEquals(11436, selection.lastCompletedRace?.key)
         assertEquals(11436, selection.lastCompleted?.key)
+    }
+
+    @Test
+    fun `titles follow the meeting name`() {
+        val session = decodeRows<SessionDto>("sessions_2026", fixture("sessions_2026.json")).first().toSession("")
+
+        val race = session.copy(meetingName = "Las Vegas Grand Prix", name = "Race")
+
+        assertEquals("Las Vegas Grand Prix", race.title)
+        assertEquals("Las Vegas Qualifying", race.copy(name = "Qualifying").title)
+        assertEquals("Pre-Season Testing · Day 1", race.copy(meetingName = "Pre-Season Testing", name = "Day 1").title)
     }
 }

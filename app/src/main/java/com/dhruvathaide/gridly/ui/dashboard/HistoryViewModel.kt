@@ -102,6 +102,7 @@ class HistoryViewModel(application: Application, private val saved: SavedStateHa
 private fun Session.toOpened(now: Instant): OpenedSessionEntity = OpenedSessionEntity(
     sessionKey = key,
     meetingKey = meetingKey,
+    meetingName = meetingName,
     sessionName = name,
     sessionType = type,
     location = location,
@@ -118,6 +119,7 @@ private fun Session.toOpened(now: Instant): OpenedSessionEntity = OpenedSessionE
 private fun OpenedSessionEntity.toSession(): Session = Session(
     key = sessionKey,
     meetingKey = meetingKey,
+    meetingName = meetingName,
     name = sessionName,
     type = sessionType,
     location = location.orEmpty(),

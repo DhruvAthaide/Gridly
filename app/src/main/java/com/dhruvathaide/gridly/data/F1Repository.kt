@@ -10,6 +10,7 @@ import com.dhruvathaide.gridly.data.openf1.DriverDto
 import com.dhruvathaide.gridly.data.openf1.IntervalDto
 import com.dhruvathaide.gridly.data.openf1.LapDto
 import com.dhruvathaide.gridly.data.openf1.LocationDto
+import com.dhruvathaide.gridly.data.openf1.MeetingDto
 import com.dhruvathaide.gridly.data.openf1.OpenF1Client
 import com.dhruvathaide.gridly.data.openf1.OpenF1DecodeException
 import com.dhruvathaide.gridly.data.openf1.PositionDto
@@ -24,7 +25,9 @@ import com.dhruvathaide.gridly.data.openf1.decodeRows
 import com.dhruvathaide.gridly.data.openf1.userMessage
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.Session
+import com.dhruvathaide.gridly.domain.combineStates
 import com.dhruvathaide.gridly.domain.dataOrNull
+import com.dhruvathaide.gridly.domain.grandPrixOf
 import com.dhruvathaide.gridly.domain.selectSessions
 import com.dhruvathaide.gridly.domain.sessionListMaxAge
 import com.dhruvathaide.gridly.domain.toSession
@@ -64,11 +67,15 @@ class F1Repository(
 ) {
     private val locks = ConcurrentHashMap<String, Mutex>()
 
+    /** A season's sessions, each carrying the name of its weekend from the meetings list. */
     fun sessions(year: Int, maxAge: Duration): Flow<LoadState<List<Session>>> {
-        val request = OpenF1Request("sessions", listOf(QueryParam("year", "$year")), null)
-        return cached(request, maxAge) { body ->
-            convertDates(request.path) { decodeRows<SessionDto>(request.path, body).map { it.toSession() } }
+        val query = listOf(QueryParam("year", "$year"))
+        val meetings: Flow<LoadState<List<MeetingDto>>> = rows(OpenF1Request("meetings", query, null), maxAge)
+        val request = OpenF1Request("sessions", query, null)
+        val unnamed: Flow<LoadState<List<Session>>> = cached(request, maxAge) { body ->
+            convertDates(request.path) { decodeRows<SessionDto>(request.path, body).map { it.toSession("") } }
         }
+        return combine(unnamed, meetings) { sessions, named -> combineStates(sessions, named, ::withMeetingNames) }
     }
 
     /**
@@ -243,6 +250,11 @@ class F1Repository(
             Log.w(TAG, "cache_write_failed request=${request.key}", e)
         }
     }
+}
+
+private fun withMeetingNames(sessions: List<Session>, meetings: List<MeetingDto>): List<Session> {
+    val names: Map<Int, String> = meetings.associate { it.meetingKey to it.meetingName }
+    return sessions.map { it.copy(meetingName = names[it.meetingKey] ?: grandPrixOf(it)) }
 }
 
 /**

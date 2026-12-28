@@ -79,7 +79,7 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, modifier: Modifier
                 color = contentColorOn(accent)
             )
         }
-        Text(session.countryName.ifEmpty { session.location }.uppercase(), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
+        Text(session.meetingName.uppercase(), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
         Text("${session.name} · ${session.circuitName}", style = MaterialTheme.typography.titleMedium, color = TextSecondary)
         Text(
             text = "${formatDay(session.start, zone)} · ${formatClock(session.start, zone, is24HourClock())} your time",
