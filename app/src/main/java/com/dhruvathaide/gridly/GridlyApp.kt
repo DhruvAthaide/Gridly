@@ -46,8 +46,10 @@ private const val REQUESTS_PER_MINUTE = 29
 /** The app's shared objects. The activity, the widgets and their worker use the same instances. */
 class AppGraph(context: Context) {
     init {
-        // Where widgets kept their data before 1.1.
+        // Where versions before 1.1 kept their data.
         context.deleteSharedPreferences("gridly_widget_prefs")
+        context.deleteSharedPreferences("gridly_general_prefs")
+        context.deleteDatabase("gridly_database")
     }
 
     private val http: HttpClient = createRestHttpClient()

@@ -56,6 +56,8 @@ class SettingsStore(context: Context) {
 
     init {
         adoptOldSettings(context.applicationContext.getSharedPreferences(OLD_PREFS_NAME, Context.MODE_PRIVATE))
+        // The name in it is personal data, so no second copy is kept.
+        context.applicationContext.deleteSharedPreferences(OLD_PREFS_NAME)
     }
 
     private val state = MutableStateFlow(read())
@@ -118,7 +120,8 @@ class SettingsStore(context: Context) {
     private fun adoptOldSettings(old: SharedPreferences) {
         val name: String? = old.getString(OLD_KEY_NAME, null)?.takeIf { it != OLD_DEFAULT_NAME }
         val accent: String? = old.getString(OLD_KEY_ACCENT, null)?.takeIf { it != OLD_DEFAULT_ACCENT }
-        prefs.edit {
+        // Written to disk before the old copy is deleted.
+        prefs.edit(commit = true) {
             if (name != null && !prefs.contains(KEY_USER_NAME)) putString(KEY_USER_NAME, name)
             if (accent != null && !prefs.contains(KEY_ACCENT)) putString(KEY_ACCENT, accent)
         }
