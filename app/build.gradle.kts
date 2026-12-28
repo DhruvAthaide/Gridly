@@ -22,7 +22,19 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "String", "OPENF1_BASE_URL",
+                "\"${providers.gradleProperty("gridlyApiBase").getOrElse("https://api.openf1.org/v1")}\""
+            )
+            buildConfigField(
+                "String", "LIVE_HUB_URL",
+                "\"${providers.gradleProperty("gridlyLiveHub").getOrElse("https://livetiming.formula1.com/signalrcore")}\""
+            )
+        }
         release {
+            buildConfigField("String", "OPENF1_BASE_URL", "\"https://api.openf1.org/v1\"")
+            buildConfigField("String", "LIVE_HUB_URL", "\"https://livetiming.formula1.com/signalrcore\"")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -39,6 +51,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
