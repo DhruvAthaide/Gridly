@@ -51,6 +51,7 @@ import com.dhruvathaide.gridly.ui.theme.DarkAsphalt
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 
 private const val TAG = "Article"
+private val APP_LINK_SCHEMES: Set<String> = setOf("mailto", "tel", "market")
 
 /** A story inside the app, with a way out to the browser. */
 @Composable
@@ -157,8 +158,10 @@ private fun createWebView(
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val scheme: String? = request.url.scheme
             if (scheme == "https" || scheme == "http") return false
-            // Links into other apps only follow a tap, so a page can't open one by itself.
-            if (request.hasGesture()) openOutside(view.context, Intent(Intent.ACTION_VIEW, request.url))
+            // Only known kinds of link reach other apps, and only after a tap.
+            if (scheme in APP_LINK_SCHEMES && request.hasGesture()) {
+                openOutside(view.context, Intent(Intent.ACTION_VIEW, request.url))
+            }
             return true
         }
 
