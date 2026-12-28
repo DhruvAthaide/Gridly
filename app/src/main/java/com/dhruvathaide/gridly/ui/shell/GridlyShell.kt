@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,11 +59,21 @@ private val RAIL_BREAKPOINT = 600.dp
 
 /** The app's single screen host: tabs, the detail screen above them, and connection status. */
 @Composable
-fun GridlyShell(online: Flow<Boolean>) {
+fun GridlyShell(online: Flow<Boolean>, request: OpenRequest?, onRequestHandled: () -> Unit) {
     var tab: Tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var articleUrl: String? by rememberSaveable { mutableStateOf(null) }
+    var requestedTable: Table? by rememberSaveable { mutableStateOf(null) }
     val isOnline: Boolean by online.collectAsStateWithLifecycle(initialValue = true)
     val tabStates = rememberSaveableStateHolder()
+
+    LaunchedEffect(request) {
+        if (request != null) {
+            tab = request.tab
+            articleUrl = request.articleUrl
+            requestedTable = request.table
+            onRequestHandled()
+        }
+    }
 
     BackHandler(enabled = articleUrl == null && tab != Tab.HOME) { tab = Tab.HOME }
     BackHandler(enabled = articleUrl != null) { articleUrl = null }
@@ -91,7 +102,7 @@ fun GridlyShell(online: Flow<Boolean>) {
                             contentKey = { it.name }
                         ) { current ->
                             tabStates.SaveableStateProvider(current.name) {
-                                TabContent(current) { articleUrl = it }
+                                TabContent(current, requestedTable, { requestedTable = null }) { articleUrl = it }
                             }
                         }
                     }
@@ -119,11 +130,11 @@ fun GridlyShell(online: Flow<Boolean>) {
 }
 
 @Composable
-private fun TabContent(tab: Tab, onOpenArticle: (String) -> Unit) {
+private fun TabContent(tab: Tab, requestedTable: Table?, onTableShown: () -> Unit, onOpenArticle: (String) -> Unit) {
     when (tab) {
         Tab.HOME -> HomeScreen(onNewsClick = onOpenArticle)
         Tab.PIT_WALL -> PitWallScreen()
-        Tab.STANDINGS -> StandingsScreen()
+        Tab.STANDINGS -> StandingsScreen(requestedTable, onTableShown)
         Tab.CIRCUIT -> CircuitScreen()
         Tab.SETTINGS -> SettingsScreen()
     }

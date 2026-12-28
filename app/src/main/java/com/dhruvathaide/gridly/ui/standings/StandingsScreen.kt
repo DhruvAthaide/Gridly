@@ -61,6 +61,7 @@ import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
 import com.dhruvathaide.gridly.ui.design.TeamLogo
 import com.dhruvathaide.gridly.ui.design.TeamStripe
+import com.dhruvathaide.gridly.ui.shell.Table
 import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.teamColor
 import com.dhruvathaide.gridly.ui.theme.NeonGreen
@@ -71,12 +72,18 @@ import com.dhruvathaide.gridly.ui.theme.TextTertiary
 import java.time.ZoneId
 
 @Composable
-fun StandingsScreen() {
+fun StandingsScreen(requestedTable: Table?, onTableShown: () -> Unit) {
     val viewModel: StandingsViewModel = viewModel()
     val tables: LoadState<ForSession<Tables>?> by viewModel.tables.collectAsStateWithLifecycle()
     val settings: Settings by viewModel.settings.collectAsStateWithLifecycle()
     val selected: Int? by viewModel.selected.collectAsStateWithLifecycle()
     var page: Int by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(requestedTable) {
+        if (requestedTable != null) {
+            page = requestedTable.ordinal
+            onTableShown()
+        }
+    }
     val data: Tables? = (tables as? LoadState.Ready)?.data?.data
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {

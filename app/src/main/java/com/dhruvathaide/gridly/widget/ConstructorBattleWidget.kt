@@ -30,6 +30,7 @@ import androidx.glance.unit.ColorProvider
 import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.formatPoints
 import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.shell.Table
 import com.dhruvathaide.gridly.ui.theme.SurfaceHighlight
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
@@ -46,11 +47,11 @@ class ConstructorBattleWidget : SnapshotWidget() {
     override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
         val context: Context = LocalContext.current
         val section: Section<TeamsCard>? = snapshot.teams
-        WidgetFrame("Constructors", section?.asOfMs, accent, openApp(context)) {
+        WidgetFrame("Constructors", section?.asOfMs, accent, openTable(context, Table.TEAMS)) {
             val rows: List<TeamLine> = section?.card?.rows.orEmpty()
             when {
-                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.TEAMS), openApp(context))
-                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openApp(context))
+                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.TEAMS), openTable(context, Table.TEAMS))
+                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openTable(context, Table.TEAMS))
                 else -> Table(rows)
             }
         }
@@ -63,7 +64,7 @@ class ConstructorBattleWidget : SnapshotWidget() {
         val leader: Double = rows.first().points
         LazyColumn(GlanceModifier.fillMaxSize()) {
             items(rows, itemId = { it.position.toLong() }) { row ->
-                Column(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp).clickable(openApp(context))) {
+                Column(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp).clickable(openTable(context, Table.TEAMS))) {
                     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "${row.position}",

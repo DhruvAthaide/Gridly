@@ -25,6 +25,7 @@ import com.dhruvathaide.gridly.R
 import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
+import com.dhruvathaide.gridly.ui.shell.Tab
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import java.time.Duration
@@ -47,11 +48,11 @@ class RaceCountdownWidget : SnapshotWidget() {
     override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
         val context: Context = LocalContext.current
         val section: Section<NextRaceCard>? = snapshot.nextRace
-        WidgetFrame("Next race", section?.asOfMs, accent, openApp(context)) {
+        WidgetFrame("Next race", section?.asOfMs, accent, openTab(context, Tab.HOME)) {
             val grandPrix: RaceSlot? = section?.card?.grandPrix
             when {
-                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.NEXT_RACE), openApp(context))
-                grandPrix == null -> WidgetMessage("The next calendar isn't out yet.", openApp(context))
+                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.NEXT_RACE), openTab(context, Tab.HOME))
+                grandPrix == null -> WidgetMessage("The next calendar isn't out yet.", openTab(context, Tab.HOME))
                 else -> Race(grandPrix, section.card.nextSession, accent)
             }
         }

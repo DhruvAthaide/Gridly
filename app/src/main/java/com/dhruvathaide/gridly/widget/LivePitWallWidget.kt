@@ -14,6 +14,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.shell.Tab
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 
@@ -27,11 +28,11 @@ class LivePitWallWidget : SnapshotWidget() {
     override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
         val context: Context = LocalContext.current
         val section: Section<PitWallCard>? = snapshot.pitWall
-        WidgetFrame("Pit wall", section?.asOfMs, accent, openApp(context)) {
+        WidgetFrame("Pit wall", section?.asOfMs, accent, openTab(context, Tab.PIT_WALL)) {
             val card: PitWallCard? = section?.card
             when {
-                card == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.PIT_WALL), openApp(context))
-                card.title.isEmpty() -> WidgetMessage(card.status, openApp(context))
+                card == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.PIT_WALL), openTab(context, Tab.PIT_WALL))
+                card.title.isEmpty() -> WidgetMessage(card.status, openTab(context, Tab.PIT_WALL))
                 else -> Order(card, settings.favouriteDriver, accent)
             }
         }
@@ -55,7 +56,7 @@ class LivePitWallWidget : SnapshotWidget() {
                     name = row.code,
                     trailing = row.detail,
                     isFavourite = row.number == favourite,
-                    onClick = openApp(context)
+                    onClick = openTab(context, Tab.PIT_WALL)
                 )
             }
         }

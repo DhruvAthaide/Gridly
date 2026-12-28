@@ -1,7 +1,6 @@
 package com.dhruvathaide.gridly.widget
 
 import android.content.Context
-import android.content.Intent
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,12 +40,15 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dhruvathaide.gridly.AppGraph
-import com.dhruvathaide.gridly.MainActivity
 import com.dhruvathaide.gridly.R
 import com.dhruvathaide.gridly.appGraph
 import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
+import com.dhruvathaide.gridly.ui.shell.Tab
+import com.dhruvathaide.gridly.ui.shell.Table
+import com.dhruvathaide.gridly.ui.shell.openTableIntent
+import com.dhruvathaide.gridly.ui.shell.openTabIntent
 import com.dhruvathaide.gridly.ui.theme.F1Red
 import com.dhruvathaide.gridly.ui.theme.SurfaceHighlight
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
@@ -65,7 +67,9 @@ fun textStyle(color: Color, size: TextUnit, weight: FontWeight): TextStyle =
 fun centredStyle(color: Color, size: TextUnit, weight: FontWeight): TextStyle =
     TextStyle(color = ColorProvider(color), fontSize = size, fontWeight = weight, textAlign = TextAlign.Center)
 
-fun openApp(context: Context): Action = actionStartActivity(Intent(context, MainActivity::class.java))
+fun openTab(context: Context, tab: Tab): Action = actionStartActivity(openTabIntent(context, tab))
+
+fun openTable(context: Context, table: Table): Action = actionStartActivity(openTableIntent(context, table))
 
 /** "14:05" for today, otherwise the day, so an old figure can't pass for a fresh one. */
 private fun asOfLabel(context: Context, asOfMs: Long): String {

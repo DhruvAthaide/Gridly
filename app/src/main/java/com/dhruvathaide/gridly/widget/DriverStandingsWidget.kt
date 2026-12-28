@@ -15,6 +15,7 @@ import androidx.glance.layout.fillMaxSize
 import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.formatPoints
 import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.shell.Table
 
 class DriverStandingsWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = DriverStandingsWidget()
@@ -29,11 +30,11 @@ class DriverStandingsWidget : SnapshotWidget() {
     override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
         val context: Context = LocalContext.current
         val section: Section<DriversCard>? = snapshot.drivers
-        WidgetFrame("Drivers", section?.asOfMs, accent, openApp(context)) {
+        WidgetFrame("Drivers", section?.asOfMs, accent, openTable(context, Table.DRIVERS)) {
             val rows: List<DriverLine> = section?.card?.rows.orEmpty()
             when {
-                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.DRIVERS), openApp(context))
-                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openApp(context))
+                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.DRIVERS), openTable(context, Table.DRIVERS))
+                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openTable(context, Table.DRIVERS))
                 else -> LazyColumn(GlanceModifier.fillMaxSize()) {
                     items(rows, itemId = { it.number.toLong() }) { row ->
                         val name: String = if (LocalSize.current.width >= SURNAME_WIDTH) row.name else row.code
@@ -43,7 +44,7 @@ class DriverStandingsWidget : SnapshotWidget() {
                             name = name,
                             trailing = formatPoints(row.points),
                             isFavourite = row.number == settings.favouriteDriver,
-                            onClick = openApp(context)
+                            onClick = openTable(context, Table.DRIVERS)
                         )
                     }
                 }
