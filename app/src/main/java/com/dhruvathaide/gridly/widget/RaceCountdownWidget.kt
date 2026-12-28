@@ -82,10 +82,12 @@ class RaceCountdownWidget : SnapshotWidget() {
             }
             if (nextSession != null && LocalSize.current.height >= scaledForText(ROOM_FOR_NEXT_SESSION, context)) {
                 Spacer(GlanceModifier.height(6.dp))
+                // A line each, so a long session name can't push the time out.
+                Text("First: ${nextSession.title}", style = centredStyle(TextSecondary, 11.sp, FontWeight.Normal), maxLines = 1)
                 Text(
-                    "First: ${nextSession.title}\n${startLabel(context, nextSession.startMs)}",
+                    startLabel(context, nextSession.startMs),
                     style = centredStyle(TextSecondary, 11.sp, FontWeight.Normal),
-                    maxLines = 2
+                    maxLines = 1
                 )
             }
         }
