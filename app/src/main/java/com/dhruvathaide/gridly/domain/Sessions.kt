@@ -33,6 +33,23 @@ data class Session(
 
 private val SETTLE_TIME: Duration = Duration.ofDays(1)
 
+/** How long either side of a session OpenF1's free tier is closed, and so when the app treats it as live. */
+private val LIVE_MARGIN: Duration = Duration.ofMinutes(30)
+
+// Red flags and delayed starts can push a session well past its scheduled end.
+private val OVERRUN_LIMIT: Duration = Duration.ofHours(3)
+
+/** True while the timetable has this session on, counting the half hour either side. */
+fun Session.isInLiveWindow(now: Instant): Boolean =
+    !isCancelled && !now.isBefore(start.minus(LIVE_MARGIN)) && now.isBefore(end.plus(LIVE_MARGIN))
+
+/** True once the session is over and OpenF1 has opened its data to the free tier again. */
+fun Session.isPublished(now: Instant): Boolean = !isCancelled && !now.isBefore(end.plus(LIVE_MARGIN))
+
+/** True if cars could be on track: the live window, or an overrun past the scheduled end. */
+fun Session.mayBeRunning(now: Instant): Boolean =
+    !isCancelled && !now.isBefore(start.minus(LIVE_MARGIN)) && now.isBefore(end.plus(OVERRUN_LIMIT))
+
 enum class SessionPhase { UPCOMING, IN_PROGRESS, FINISHED }
 
 fun Session.phase(now: Instant): SessionPhase = when {
@@ -67,6 +84,7 @@ private fun parseOffset(value: String?): ZoneOffset {
 data class SessionSelection(
     /** The session in progress, or else the next one. */
     val current: Session?,
+    /** The latest session whose data OpenF1 has published. */
     val lastCompleted: Session?,
     /** The last completed Grand Prix or Sprint; standings are taken as of this session. */
     val lastCompletedRace: Session?
@@ -74,7 +92,7 @@ data class SessionSelection(
 
 fun selectSessions(sessions: List<Session>, now: Instant): SessionSelection {
     val held: List<Session> = sessions.filter { !it.isCancelled }.sortedBy { it.start }
-    val completed: List<Session> = held.filter { it.phase(now) == SessionPhase.FINISHED }
+    val completed: List<Session> = held.filter { it.isPublished(now) }
     return SessionSelection(
         current = held.firstOrNull { it.phase(now) != SessionPhase.FINISHED },
         lastCompleted = completed.lastOrNull(),

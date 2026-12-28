@@ -8,9 +8,9 @@ const val FIRST_SEASON: Int = 2023
 /** One race weekend or test, with the sessions of it that can be looked back on. */
 data class PastEvent(val meetingKey: Int, val title: String, val place: String, val sessions: List<Session>)
 
-/** Finished sessions grouped by weekend, latest weekend first and each weekend in running order. */
+/** Finished, published sessions grouped by weekend, latest weekend first and each weekend in running order. */
 fun pastEvents(sessions: List<Session>, now: Instant): List<PastEvent> =
-    sessions.filter { !it.isCancelled && it.phase(now) == SessionPhase.FINISHED }
+    sessions.filter { it.isPublished(now) }
         .sortedBy { it.start }
         .groupBy { it.meetingKey }
         .map { (meetingKey, held) ->

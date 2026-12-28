@@ -10,12 +10,11 @@ import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.ResultRow
 import com.dhruvathaide.gridly.domain.Session
-import com.dhruvathaide.gridly.domain.SessionPhase
+import com.dhruvathaide.gridly.domain.isPublished
 import com.dhruvathaide.gridly.domain.combineStates
 import com.dhruvathaide.gridly.domain.conditionsOf
 import com.dhruvathaide.gridly.domain.fastestLap
 import com.dhruvathaide.gridly.domain.mapData
-import com.dhruvathaide.gridly.domain.phase
 import com.dhruvathaide.gridly.domain.sessionListMaxAge
 import com.dhruvathaide.gridly.domain.sessionMaxAge
 import com.dhruvathaide.gridly.ui.common.Calendar
@@ -127,8 +126,8 @@ class CircuitViewModel(application: Application) : AndroidViewModel(application)
     private fun latestRaceAt(circuit: Int, sessions: List<Session>): Session? {
         val now: Instant = Instant.now()
         return sessions
-            .filter { it.circuitKey == circuit && it.name == "Race" && !it.isCancelled }
-            .filter { it.phase(now) == SessionPhase.FINISHED }
+            .filter { it.circuitKey == circuit && it.name == "Race" }
+            .filter { it.isPublished(now) }
             .maxByOrNull { it.start }
     }
 
