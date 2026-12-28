@@ -47,6 +47,7 @@ import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SectionHeader
 import com.dhruvathaide.gridly.ui.design.Skeleton
+import com.dhruvathaide.gridly.ui.design.SpoilerCover
 import com.dhruvathaide.gridly.ui.design.StatTile
 import com.dhruvathaide.gridly.ui.design.TeamStripe
 import com.dhruvathaide.gridly.ui.design.TrackOutline
@@ -91,8 +92,12 @@ fun CircuitScreen() {
                 LoadContent(history, viewModel::retry, Modifier.fillMaxWidth(), loading = {
                     Skeleton(220.dp, Modifier.fillMaxWidth())
                 }) { past ->
+                    // Only a race from the season on screen can still spoil anything.
+                    val season: Int? = (weekend as? LoadState.Ready)?.data?.event?.year
                     if (past == null) {
                         EmptyPanel("New to the data", "No earlier race at this circuit is available.", Modifier.fillMaxWidth())
+                    } else if (past.race.year == season && LocalSettings.current.hides(past.race.key)) {
+                        SpoilerCover(past.race.key, "The race result here is hidden.", Modifier.fillMaxWidth())
                     } else {
                         LastRaceHere(past)
                     }
