@@ -24,4 +24,6 @@
     <string name="widget_loading">Loading…</string>
     <string name="widget_next_race_label">Next race</string>
     <string name="widget_next_race_description">Countdown to the next Grand Prix</string>
+    <string name="widget_teams_label">Constructors\' championship</string>
+    <string name="widget_teams_description">Teams\' points after the last race</string>
 </resources>

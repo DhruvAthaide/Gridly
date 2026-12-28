@@ -3,15 +3,19 @@ package com.dhruvathaide.gridly.widget
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -22,114 +26,71 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.dhruvathaide.gridly.widget.data.WidgetDataManager
-import com.dhruvathaide.gridly.data.remote.model.ConstructorStandingDto
+import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.formatPoints
+import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.theme.SurfaceHighlight
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import com.dhruvathaide.gridly.ui.theme.TextSecondary
 
 class ConstructorBattleWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ConstructorBattleWidget()
 }
 
-class ConstructorBattleWidget : GlanceAppWidget() {
+private val POSITION_WIDTH: Dp = 22.dp
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val standings = WidgetDataManager.getConstructorStandings(context).sortedBy { it.position }.take(5)
-        
-        provideContent {
-            GlanceTheme {
-                WidgetContent(standings)
+class ConstructorBattleWidget : SnapshotWidget() {
+
+    @Composable
+    override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
+        val context: Context = LocalContext.current
+        val section: Section<TeamsCard>? = snapshot.teams
+        WidgetFrame("Constructors", section?.asOfMs, accent, openApp(context)) {
+            val rows: List<TeamLine> = section?.card?.rows.orEmpty()
+            when {
+                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.TEAMS), openApp(context))
+                rows.isEmpty() -> WidgetMessage("The championship starts at the first race.", openApp(context))
+                else -> Table(rows)
             }
         }
     }
 
     @Composable
-    private fun WidgetContent(standings: List<ConstructorStandingDto>) {
-         Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .background(ColorProvider(Color(0xFF1E1E1E))) // Darker Gray
-                .padding(12.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalAlignment = Alignment.Start
-        ) {
-             // Header
-             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "CONSTRUCTORS",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFFE10600)),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = GlanceModifier.padding(bottom = 8.dp)
-                )
-             }
-             
-             if (standings.isEmpty()) {
-                 Text(
-                     text = "NO DATA AVAILABLE",
-                     style = TextStyle(color = ColorProvider(Color.Gray))
-                 )
-             } else {
-                 Column(modifier = GlanceModifier.fillMaxWidth()) {
-                    standings.forEach { standing ->
-                        ConstructorRow(standing)
+    private fun Table(rows: List<TeamLine>) {
+        val context: Context = LocalContext.current
+        val barSpace: Dp = LocalSize.current.width - WIDGET_PADDING * 2 - POSITION_WIDTH
+        val leader: Double = rows.first().points
+        LazyColumn(GlanceModifier.fillMaxSize()) {
+            items(rows, itemId = { it.position.toLong() }) { row ->
+                Column(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp).clickable(openApp(context))) {
+                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${row.position}",
+                            style = textStyle(TextSecondary, 12.sp, FontWeight.Bold),
+                            modifier = GlanceModifier.width(POSITION_WIDTH)
+                        )
+                        Text(
+                            row.name,
+                            style = textStyle(TextPrimary, 13.sp, FontWeight.Bold),
+                            maxLines = 1,
+                            modifier = GlanceModifier.defaultWeight()
+                        )
+                        Text(formatPoints(row.points), style = textStyle(TextPrimary, 12.sp, FontWeight.Medium))
                     }
+                    PointsBar(if (leader > 0) (row.points / leader).toFloat() else 0f, barSpace, teamColor(row.colour))
                 }
-             }
+            }
         }
     }
-    
-    @Composable
-    private fun ConstructorRow(standing: ConstructorStandingDto) {
-         Row(
-            modifier = GlanceModifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-             Text(
-                text = "${standing.position}",
-                style = TextStyle(
-                    color = ColorProvider(Color.Gray),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                modifier = GlanceModifier.width(20.dp)
-            )
-            
-            Text(
-                text = standing.teamName.uppercase(),
-                style = TextStyle(
-                    color = ColorProvider(Color.White),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                 modifier = GlanceModifier.defaultWeight()
-            )
-            
-            Text(
-                text = "${standing.points.toInt()} PTS",
-                style = TextStyle(
-                    color = ColorProvider(Color.LightGray),
-                    fontSize = 12.sp
-                )
-            )
-        }
-        
 
-        // Progress Bar
-        val maxPoints = 700.0f
-        val progress = (standing.points / maxPoints).toFloat().coerceIn(0f, 1f)
-        
-        androidx.glance.appwidget.LinearProgressIndicator(
-            progress = progress,
-            modifier = GlanceModifier.fillMaxWidth().height(4.dp),
-            color = ColorProvider(Color(0xFFE10600)),
-            backgroundColor = ColorProvider(Color.DarkGray)
-        )
-        
-        Spacer(modifier = GlanceModifier.height(4.dp))
+    /** Drawn from two boxes: progress bars can't be tinted before Android 12. */
+    @Composable
+    private fun PointsBar(share: Float, space: Dp, colour: Color) {
+        Row(GlanceModifier.fillMaxWidth().padding(start = POSITION_WIDTH, top = 3.dp)) {
+            Box(GlanceModifier.width(space * share).height(3.dp).background(ColorProvider(colour))) {}
+            Box(GlanceModifier.width(space * (1f - share)).height(3.dp).background(ColorProvider(SurfaceHighlight))) {}
+            Spacer(GlanceModifier.defaultWeight())
+        }
     }
 }
