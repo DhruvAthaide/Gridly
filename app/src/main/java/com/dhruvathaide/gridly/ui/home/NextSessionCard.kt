@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dhruvathaide.gridly.domain.ClockZone
@@ -105,7 +106,7 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, onOpenLive: () -> 
                     // Asking for live timing is asking to see it.
                     reveal(session.key)
                     onOpenLive()
-                }, modifier = Modifier.fillMaxWidth()) { Text("OPEN LIVE TIMING") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("OPEN LIVE TIMING", textAlign = TextAlign.Center) }
         }
     }
 }
