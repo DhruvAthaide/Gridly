@@ -1,7 +1,9 @@
 <resources>
 
     <!-- Dark in every mode: the app is designed around timing screens. -->
-    <style name="Theme.Gridly" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Gridly" parent="Base.Theme.Gridly" />
+
+    <style name="Base.Theme.Gridly" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/f1_red</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="android:windowBackground">@color/asphalt</item>

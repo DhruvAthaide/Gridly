@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- The system splash is left blank so the start lights are the first thing drawn. -->
+    <style name="Theme.Gridly" parent="Base.Theme.Gridly">
+        <item name="android:windowSplashScreenBackground">@color/asphalt</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

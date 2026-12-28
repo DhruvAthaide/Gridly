@@ -7,6 +7,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +19,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.dhruvathaide.gridly.ui.design.LocalReveal
 import com.dhruvathaide.gridly.ui.design.LocalSettings
+import com.dhruvathaide.gridly.ui.intro.StartIntro
+import com.dhruvathaide.gridly.ui.intro.animationsEnabled
 import com.dhruvathaide.gridly.ui.shell.GridlyShell
 import com.dhruvathaide.gridly.ui.shell.OpenRequest
 import com.dhruvathaide.gridly.ui.shell.openRequest
@@ -29,6 +35,8 @@ class MainActivity : AppCompatActivity() {
     /** What a widget asked to open, until the screen has gone there. */
     private var pending: OpenRequest? by mutableStateOf(null)
 
+    private var isIntroShowing: Boolean by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -39,6 +47,8 @@ class MainActivity : AppCompatActivity() {
             refreshPlacedWidgets(this)
             lifecycleScope.launch { appGraph.reminders.schedule() }
             pending = requestFrom(intent)
+            // A widget or a notification asks for a screen, so nothing should stand in front of it.
+            isIntroShowing = pending == null && animationsEnabled(this)
         }
 
         setContent {
@@ -48,7 +58,13 @@ class MainActivity : AppCompatActivity() {
                     LocalSettings provides settings,
                     LocalReveal provides appGraph.settings::reveal
                 ) {
-                    GridlyShell(online = appGraph.online, request = pending, onRequestHandled = { pending = null })
+                    Box {
+                        // Composed underneath, so data is loading while the intro plays.
+                        GridlyShell(online = appGraph.online, request = pending, onRequestHandled = { pending = null })
+                        AnimatedVisibility(isIntroShowing, enter = EnterTransition.None, exit = fadeOut()) {
+                            StartIntro { isIntroShowing = false }
+                        }
+                    }
                 }
             }
         }
@@ -56,6 +72,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        isIntroShowing = false
         pending = requestFrom(intent)
     }
 
