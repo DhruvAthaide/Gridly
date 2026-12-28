@@ -1,7 +1,5 @@
 package com.dhruvathaide.gridly.widget.worker
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import androidx.work.BackoffPolicy
@@ -20,6 +18,7 @@ import com.dhruvathaide.gridly.widget.Loaded
 import com.dhruvathaide.gridly.widget.Section
 import com.dhruvathaide.gridly.widget.WidgetKind
 import com.dhruvathaide.gridly.widget.WidgetSnapshot
+import com.dhruvathaide.gridly.widget.isPlaced
 import com.dhruvathaide.gridly.widget.loadDrivers
 import com.dhruvathaide.gridly.widget.loadNews
 import com.dhruvathaide.gridly.widget.loadNextRace
@@ -44,7 +43,7 @@ private const val MAX_ATTEMPTS = 3
 class WidgetUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val placed: List<WidgetKind> = WidgetKind.entries.filter { isPlaced(applicationContext, it) }
+        val placed: List<WidgetKind> = WidgetKind.entries.filter { it.isPlaced(applicationContext) }
         if (placed.isEmpty()) {
             WorkManager.getInstance(applicationContext).cancelUniqueWork(PERIODIC_WORK)
             return Result.success()
@@ -89,9 +88,6 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) : Coroutine
             next.copy(failed = if (loaded.isFailed) old.failed + kind else old.failed - kind)
         }
     }
-
-    private fun isPlaced(context: Context, kind: WidgetKind): Boolean =
-        AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, kind.receiver)).isNotEmpty()
 
     companion object {
         private val online: Constraints =

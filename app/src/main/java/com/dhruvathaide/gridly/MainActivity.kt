@@ -12,6 +12,7 @@ import com.dhruvathaide.gridly.ui.shell.GridlyShell
 import com.dhruvathaide.gridly.ui.theme.F1Red
 import com.dhruvathaide.gridly.ui.theme.GridlyTheme
 import com.dhruvathaide.gridly.ui.theme.colorFromHex
+import com.dhruvathaide.gridly.widget.refreshPlacedWidgets
 
 class MainActivity : AppCompatActivity() {
 
@@ -21,6 +22,7 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) refreshPlacedWidgets(this)
 
         setContent {
             val settings by appGraph.settings.settings.collectAsStateWithLifecycle()

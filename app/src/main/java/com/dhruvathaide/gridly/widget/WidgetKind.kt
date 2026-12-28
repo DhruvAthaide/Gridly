@@ -1,5 +1,7 @@
 package com.dhruvathaide.gridly.widget
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
@@ -23,11 +25,22 @@ enum class WidgetKind(
     NEWS(LatestIntelWidgetReceiver::class.java, ::LatestIntelWidget)
 }
 
+/** True while at least one of this widget is on a home screen. */
+fun WidgetKind.isPlaced(context: Context): Boolean =
+    AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver)).isNotEmpty()
+
+/** Brings placed widgets up to date. Android doesn't ask for this after the app's data is cleared. */
+fun refreshPlacedWidgets(context: Context) {
+    if (WidgetKind.entries.none { it.isPlaced(context) }) return
+    WidgetUpdateWorker.schedule(context)
+    WidgetUpdateWorker.refreshNow(context, ExistingWorkPolicy.KEEP)
+}
+
 /** Android calls this when a widget is added and every 30 minutes after that. */
 abstract class RefreshingWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onUpdate(
         context: Context,
-        appWidgetManager: android.appwidget.AppWidgetManager,
+        appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
