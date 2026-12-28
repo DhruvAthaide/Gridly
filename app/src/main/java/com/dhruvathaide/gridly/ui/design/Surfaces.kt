@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dhruvathaide.gridly.ui.theme.BorderSubtle
@@ -66,8 +65,6 @@ fun SectionHeader(title: String, modifier: Modifier, trailing: @Composable RowSc
             text = title.uppercase(),
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(4.dp))
