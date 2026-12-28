@@ -32,8 +32,10 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhruvathaide.gridly.domain.LiveBoard
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.Session
+import com.dhruvathaide.gridly.domain.dataOrNull
 import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.dashboard.tabs.compareContent
@@ -57,12 +59,26 @@ import java.time.ZoneId
 
 private val TABS: List<String> = listOf("Result", "Compare", "Tyres", "Laps", "Radio")
 
+/** The live screen while a session is on, and otherwise the replay of a finished one. */
 @Composable
 fun PitWallScreen() {
     // Season and session key of the session picked in History; null follows the latest one.
     var chosen: IntArray? by rememberSaveable { mutableStateOf(null) }
     var browsing: Boolean by rememberSaveable { mutableStateOf(false) }
     var tab: Int by rememberSaveable { mutableIntStateOf(0) }
+    // Set by hand when the calendar can't say whether a session is on.
+    var following: Boolean by rememberSaveable { mutableStateOf(false) }
+
+    val live: LiveViewModel = viewModel()
+    val timetable: Timetable by live.timetable.collectAsStateWithLifecycle()
+    // The feed is only connected while it could have something to show.
+    val watching: Boolean = following || timetable.around.isNotEmpty()
+    val feed: LoadState<LiveBoard?> =
+        if (watching) live.board.collectAsStateWithLifecycle().value else LoadState.Loading
+    val board: LiveBoard? = feed.dataOrNull()?.takeIf { shown ->
+        timetable.around.isEmpty() || timetable.around.any { it.key == shown.sessionKey }
+    }
+    val isLive: Boolean = watching && (following || timetable.isOn || board?.status?.isOngoing == true)
 
     if (browsing) {
         BackHandler { browsing = false }
@@ -73,6 +89,15 @@ fun PitWallScreen() {
                 browsing = false
             },
             onBack = { browsing = false }
+        )
+    } else if (chosen == null && isLive) {
+        LivePitWall(
+            viewModel = live,
+            feed = feed,
+            board = board,
+            expected = timetable.around.lastOrNull(),
+            onHistory = { browsing = true },
+            onReplay = if (following && !timetable.isOn) ({ following = false }) else null
         )
     } else {
         // Each session has its own view model, so no tab can show another session's data or choices.
@@ -86,11 +111,15 @@ fun PitWallScreen() {
                 tab = tab,
                 onTab = { tab = it },
                 onHistory = { browsing = true },
-                onLatest = if (chosen == null) null else ({ chosen = null })
+                leave = chosen?.let { LeaveChoice(if (isLive) "LIVE" else "LATEST SESSION") { chosen = null } },
+                onOpenLive = { following = true }
             )
         }
     }
 }
+
+/** The way back from a session picked in History. */
+private data class LeaveChoice(val label: String, val onLeave: () -> Unit)
 
 @Composable
 private fun PitWall(
@@ -98,7 +127,8 @@ private fun PitWall(
     tab: Int,
     onTab: (Int) -> Unit,
     onHistory: () -> Unit,
-    onLatest: (() -> Unit)?
+    leave: LeaveChoice?,
+    onOpenLive: () -> Unit
 ) {
     val session: LoadState<Session?> by viewModel.session.collectAsStateWithLifecycle()
     val content: LazyListScope.() -> Unit = when (tab) {
@@ -115,7 +145,7 @@ private fun PitWall(
             contentPadding = PaddingValues(SCREEN_PADDING),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item(key = "header") { Header(session, onHistory, onLatest) }
+            item(key = "header") { Header(session, onHistory, leave, onOpenLive) }
             item(key = "tabs") { SegmentedTabs(TABS, tab, onTab, Modifier) }
             content()
         }
@@ -123,7 +153,12 @@ private fun PitWall(
 }
 
 @Composable
-private fun Header(state: LoadState<Session?>, onHistory: () -> Unit, onLatest: (() -> Unit)?) {
+private fun Header(
+    state: LoadState<Session?>,
+    onHistory: () -> Unit,
+    leave: LeaveChoice?,
+    onOpenLive: () -> Unit
+) {
     val session: Session? = (state as? LoadState.Ready)?.data
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -145,8 +180,11 @@ private fun Header(state: LoadState<Session?>, onHistory: () -> Unit, onLatest: 
                 }
             }
             Spacer(Modifier.weight(1f))
-            if (onLatest != null) {
-                TextButton(onClick = onLatest) { Text("LATEST SESSION") }
+            if (leave != null) {
+                TextButton(onClick = leave.onLeave) { Text(leave.label) }
+            } else if (state is LoadState.Failed) {
+                // OpenF1 refuses requests during a session, which is when live timing matters.
+                TextButton(onClick = onOpenLive) { Text("OPEN LIVE TIMING") }
             }
         }
         if (session != null) {
