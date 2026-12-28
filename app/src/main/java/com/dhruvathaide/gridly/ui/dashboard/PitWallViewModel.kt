@@ -36,9 +36,9 @@ import com.dhruvathaide.gridly.domain.lapTrace
 import com.dhruvathaide.gridly.domain.lapWindow
 import com.dhruvathaide.gridly.domain.mapData
 import com.dhruvathaide.gridly.domain.positionHistory
+import com.dhruvathaide.gridly.domain.sessionListMaxAge
 import com.dhruvathaide.gridly.domain.sessionMaxAge
 import com.dhruvathaide.gridly.domain.strategyRows
-import com.dhruvathaide.gridly.ui.common.Calendar
 import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.common.KEEP_ALIVE_MS
 import com.dhruvathaide.gridly.ui.common.calendarSelection
@@ -113,8 +113,12 @@ data class RadioMessage(val driver: Driver, val time: Instant, val lap: Int?, va
 private data class Choice(val a: Int?, val b: Int?, val lapA: Int?, val lapB: Int?)
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class PitWallViewModel(application: Application, private val saved: SavedStateHandle) :
-    AndroidViewModel(application) {
+class PitWallViewModel(
+    application: Application,
+    private val saved: SavedStateHandle,
+    /** Season and session key of a past session; null follows the latest one. */
+    chosen: IntArray?
+) : AndroidViewModel(application) {
     private val graph: AppGraph = application.appGraph
     private val retries = MutableStateFlow(0)
     private val whileVisible: SharingStarted = SharingStarted.WhileSubscribed(KEEP_ALIVE_MS)
@@ -122,14 +126,13 @@ class PitWallViewModel(application: Application, private val saved: SavedStateHa
     private val player = RadioPlayer(application)
     val playback: StateFlow<Playback?> = player.playback
 
-    private val calendar: Flow<LoadState<Calendar>> =
-        reloading(retries, graph.online) { graph.repository.calendarSelection() }
+    private val viewed: Flow<LoadState<Session?>> =
+        reloading(retries, graph.online) { if (chosen == null) latestSession() else pastSession(chosen[0], chosen[1]) }
             .shareIn(viewModelScope, whileVisible, replay = 1)
 
-    /** The session every tab follows: the latest finished one. */
-    val session: StateFlow<LoadState<Session?>> = calendar
-        .map { state -> state.mapData { it.selection.lastCompleted } }
-        .stateIn(viewModelScope, whileVisible, LoadState.Loading)
+    /** The session every tab follows. */
+    val session: StateFlow<LoadState<Session?>> =
+        viewed.stateIn(viewModelScope, whileVisible, LoadState.Loading)
 
     val overview: StateFlow<LoadState<ForSession<Overview>?>> = perSession(::overviewOf)
 
@@ -194,8 +197,15 @@ class PitWallViewModel(application: Application, private val saved: SavedStateHa
     }
 
     private fun <T> perSession(load: (Session) -> Flow<LoadState<T>>): StateFlow<LoadState<ForSession<T>?>> =
-        calendar.forSession(retries, graph.online, { it.selection.lastCompleted }) { session, _ -> load(session) }
+        viewed.forSession(retries, graph.online, { it }) { session, _ -> load(session) }
             .stateIn(viewModelScope, whileVisible, LoadState.Loading)
+
+    private fun latestSession(): Flow<LoadState<Session?>> =
+        graph.repository.calendarSelection().map { state -> state.mapData { it.selection.lastCompleted } }
+
+    private fun pastSession(season: Int, key: Int): Flow<LoadState<Session?>> =
+        graph.repository.sessions(season, sessionListMaxAge(season, Instant.now()))
+            .map { state -> state.mapData { sessions -> sessions.firstOrNull { it.key == key } } }
 
     private fun overviewOf(session: Session): Flow<LoadState<Overview>> {
         val maxAge = sessionMaxAge(session, Instant.now())

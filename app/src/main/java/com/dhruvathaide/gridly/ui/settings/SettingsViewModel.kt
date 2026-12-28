@@ -1,6 +1,7 @@
 package com.dhruvathaide.gridly.ui.settings
 
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -82,8 +83,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             try {
                 graph.store.clear()
+                graph.database.openedSessionDao().deleteAll()
             } catch (e: IOException) {
                 Log.w(TAG, "cache_clear_failed", e)
+            } catch (e: SQLiteException) {
+                Log.w(TAG, "recent_clear_failed", e)
             }
             measure()
         }
