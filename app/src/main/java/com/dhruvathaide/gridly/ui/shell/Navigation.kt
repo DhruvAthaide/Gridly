@@ -128,7 +128,7 @@ fun GridlyRail(selected: Tab, onSelect: (Tab) -> Unit) {
                 .fillMaxHeight()
                 .verticalScroll(rememberScrollState())
                 .selectableGroup()
-                .padding(vertical = 8.dp),
+                .padding(vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
         ) {
             Tab.entries.forEach { tab ->
@@ -138,7 +138,7 @@ fun GridlyRail(selected: Tab, onSelect: (Tab) -> Unit) {
                 )
                 NavigationItem(
                     tab, tab == selected, onSelect, MAX_LABEL_FONT_SCALE,
-                    Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(58.dp)
+                    Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(52.dp)
                         .clip(RoundedCornerShape(14.dp)).background(pill)
                 )
             }
