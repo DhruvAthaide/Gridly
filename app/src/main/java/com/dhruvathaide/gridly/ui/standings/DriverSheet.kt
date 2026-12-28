@@ -79,7 +79,7 @@ fun DriverSheet(
                 StatTile("P${standing.position}", "Championship", Modifier.weight(1f))
                 StatTile(formatPoints(standing.points), "Points", Modifier.weight(1f))
                 StatTile(
-                    if (standing.gapToLeader <= 0.0) "—" else formatPoints(standing.gapToLeader),
+                    if (standing.gapToLeader <= 0.0) "-" else formatPoints(standing.gapToLeader),
                     "Behind leader",
                     Modifier.weight(1f)
                 )
@@ -110,11 +110,11 @@ private fun LastRace(last: DriverRace) {
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val finish: String =
-                    if (result.status == FinishStatus.CLASSIFIED) result.position?.let { "P$it" } ?: "—"
+                    if (result.status == FinishStatus.CLASSIFIED) result.position?.let { "P$it" } ?: "-"
                     else result.status.name
                 StatTile(finish, "Finish", Modifier.weight(1f))
                 StatTile(formatPoints(result.points), "Points", Modifier.weight(1f))
-                StatTile(last.bestLapSeconds?.let(::formatDuration) ?: "—", "Best lap", Modifier.weight(1f))
+                StatTile(last.bestLapSeconds?.let(::formatDuration) ?: "-", "Best lap", Modifier.weight(1f))
             }
         }
     }

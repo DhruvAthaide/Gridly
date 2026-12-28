@@ -130,10 +130,10 @@ private fun WeekendContent(weekend: Weekend, history: CircuitHistory?) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val unit: DistanceUnit = LocalSettings.current.distanceUnit
             val lap: Double? = length?.let(unit::fromKilometres)
-            StatTile(lap?.let { String.format(Locale.US, "%.3f", it) } ?: "—", "Lap ${unit.lengthLabel}", Modifier.weight(1f))
-            StatTile(history?.laps?.toString() ?: "—", "Race laps", Modifier.weight(1f))
+            StatTile(lap?.let { String.format(Locale.US, "%.3f", it) } ?: "-", "Lap ${unit.lengthLabel}", Modifier.weight(1f))
+            StatTile(history?.laps?.toString() ?: "-", "Race laps", Modifier.weight(1f))
             val distance: Double? = history?.laps?.let { laps -> lap?.times(laps) }
-            StatTile(distance?.roundToInt()?.toString() ?: "—", "Race ${unit.lengthLabel}", Modifier.weight(1f))
+            StatTile(distance?.roundToInt()?.toString() ?: "-", "Race ${unit.lengthLabel}", Modifier.weight(1f))
         }
         Schedule(weekend.sessions)
     }

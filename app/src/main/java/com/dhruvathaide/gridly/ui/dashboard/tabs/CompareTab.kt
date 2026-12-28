@@ -138,7 +138,7 @@ private fun SideCard(side: Comparison, onDriver: () -> Unit, onLap: () -> Unit, 
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = side.lap?.lapDuration?.let(::formatDuration) ?: "—",
+            text = side.lap?.lapDuration?.let(::formatDuration) ?: "-",
             style = MaterialTheme.typography.headlineSmall,
             color = TextPrimary,
             maxLines = 1
@@ -182,7 +182,7 @@ private fun SectorTime(time: Double?, best: Double?, other: Double?, modifier: M
         String.format(Locale.US, "  +%.3f", time - other)
     } else ""
     Text(
-        text = (time?.let { String.format(Locale.US, "%.3f", it) } ?: "—") + delta,
+        text = (time?.let { String.format(Locale.US, "%.3f", it) } ?: "-") + delta,
         style = MaterialTheme.typography.bodyMedium,
         color = color,
         textAlign = TextAlign.Center,
@@ -305,7 +305,7 @@ private fun LapPicker(laps: List<LapDto>, current: LapDto?, onPick: (Int) -> Uni
                         Text("PIT OUT", style = MaterialTheme.typography.labelSmall, color = TextTertiary)
                     }
                     Text(
-                        text = lap.lapDuration?.let(::formatDuration) ?: "—",
+                        text = lap.lapDuration?.let(::formatDuration) ?: "-",
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (lap.lapDuration == best) PurpleSector else TextSecondary
                     )
