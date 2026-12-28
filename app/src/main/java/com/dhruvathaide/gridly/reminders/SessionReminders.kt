@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.os.Build
 import android.text.format.DateFormat
 import android.util.Log
 import androidx.core.app.NotificationChannelCompat
@@ -40,8 +41,8 @@ private const val NO_SESSION = -1
 // A broadcast receiver has about ten seconds to finish.
 private const val LOAD_LIMIT_MS = 8_000L
 
-// An inexact alarm can arrive up to an hour late. Aiming two hours ahead keeps every reminder before
-// the start without asking for the exact alarm permission.
+// From Android 12 an inexact alarm can arrive up to an hour late. Aiming two hours ahead keeps every
+// reminder before the start without asking for the exact alarm permission.
 private val LEAD: Duration = Duration.ofHours(2)
 
 /** Connector for the alarm and notification behind session reminders. Only the next one is ever set. */
@@ -90,11 +91,17 @@ class SessionReminders(
             ?.filter { !it.isCancelled && it.start > now && it.key != reminded }
             ?.minByOrNull { it.start }
             ?: return
-        alarms.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            next.start.minus(LEAD).toEpochMilli(),
-            alarmIntent(next.key)
-        )
+        setAlarm(next.start.minus(LEAD).toEpochMilli(), alarmIntent(next.key))
+    }
+
+    private fun setAlarm(triggerAtMs: Long, intent: PendingIntent) {
+        // Before Android 12 an inexact alarm's delay grows with the wait, to days or weeks. Those
+        // versions allow an exact one without a permission.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, intent)
+        } else {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, intent)
+        }
     }
 
     private suspend fun sessions(): List<Session>? {
