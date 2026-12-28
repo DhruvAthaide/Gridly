@@ -1,0 +1,67 @@
+package com.dhruvathaide.gridly
+
+import android.app.Application
+import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
+import com.dhruvathaide.gridly.data.F1Repository
+import com.dhruvathaide.gridly.data.assets.TrackOutlines
+import com.dhruvathaide.gridly.data.cache.CacheDatabase
+import com.dhruvathaide.gridly.data.cache.DiskResponseStore
+import com.dhruvathaide.gridly.data.cache.ResponseStore
+import com.dhruvathaide.gridly.data.cache.createCacheDatabase
+import com.dhruvathaide.gridly.data.net.NetworkMonitor
+import com.dhruvathaide.gridly.data.net.createRestHttpClient
+import com.dhruvathaide.gridly.data.news.NewsRepository
+import com.dhruvathaide.gridly.data.openf1.OpenF1Client
+import com.dhruvathaide.gridly.data.openf1.RateLimiter
+import com.dhruvathaide.gridly.data.settings.SettingsStore
+import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.shareIn
+import java.io.File
+import java.time.Instant
+
+private const val MAX_CACHE_BYTES = 80L * 1024L * 1024L
+
+// OpenF1's free tier, kept one request below the minute limit to allow for clock differences.
+private const val REQUESTS_PER_SECOND = 3
+private const val REQUESTS_PER_MINUTE = 29
+
+/** The app's shared objects. The activity, the widgets and their worker use the same instances. */
+class AppGraph(context: Context) {
+    private val http: HttpClient = createRestHttpClient()
+    private val limiter = RateLimiter(REQUESTS_PER_SECOND, REQUESTS_PER_MINUTE) { System.nanoTime() / 1_000_000L }
+
+    val database: CacheDatabase = createCacheDatabase(context)
+    val store: ResponseStore = DiskResponseStore(
+        directory = File(context.noBackupFilesDir, "responses"),
+        dao = database.cacheDao(),
+        maxBytes = MAX_CACHE_BYTES
+    )
+    val repository = F1Repository(OpenF1Client(http, BuildConfig.OPENF1_BASE_URL, limiter), store, Instant::now)
+    val news = NewsRepository(http, store, Instant::now)
+    val settings = SettingsStore(context)
+    val outlines = TrackOutlines(context.assets)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** One system callback shared by every screen that watches the connection. */
+    val online: Flow<Boolean> =
+        NetworkMonitor(context).online.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+}
+
+class GridlyApp : Application() {
+    val graph: AppGraph by lazy { AppGraph(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Dark whatever the phone is set to, so dialog and sheet windows get dark system bars too.
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+    }
+}
+
+val Context.appGraph: AppGraph get() = (applicationContext as GridlyApp).graph
