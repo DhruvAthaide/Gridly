@@ -1,239 +1,168 @@
 package com.dhruvathaide.gridly.ui.dashboard.tabs
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.dhruvathaide.gridly.ui.MainViewModel
-import com.dhruvathaide.gridly.ui.DashboardUiState
-import com.dhruvathaide.gridly.ui.components.DriverCompareCard
-import com.dhruvathaide.gridly.ui.components.DriverSelectionDialog
-import androidx.compose.ui.res.stringResource
-import com.dhruvathaide.gridly.R
-import com.dhruvathaide.gridly.ui.theme.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dhruvathaide.gridly.domain.Conditions
+import com.dhruvathaide.gridly.domain.ControlMessage
+import com.dhruvathaide.gridly.domain.FlagKind
+import com.dhruvathaide.gridly.domain.LoadState
+import com.dhruvathaide.gridly.domain.ResultRow
+import com.dhruvathaide.gridly.domain.formatClock
+import com.dhruvathaide.gridly.domain.formatPoints
+import com.dhruvathaide.gridly.ui.common.ForSession
+import com.dhruvathaide.gridly.ui.dashboard.Overview
+import com.dhruvathaide.gridly.ui.dashboard.PitWallViewModel
+import com.dhruvathaide.gridly.ui.dashboard.sessionItems
+import com.dhruvathaide.gridly.ui.design.DriverAvatar
+import com.dhruvathaide.gridly.ui.design.EmptyPanel
+import com.dhruvathaide.gridly.ui.design.SectionHeader
+import com.dhruvathaide.gridly.ui.design.StatTile
+import com.dhruvathaide.gridly.ui.design.TeamStripe
+import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.is24HourClock
+import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.theme.CyberCyan
+import com.dhruvathaide.gridly.ui.theme.F1Red
+import com.dhruvathaide.gridly.ui.theme.HardWhite
+import com.dhruvathaide.gridly.ui.theme.NeonGreen
+import com.dhruvathaide.gridly.ui.theme.SafetyYellow
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import com.dhruvathaide.gridly.ui.theme.TextSecondary
+import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import java.time.ZoneId
+import kotlin.math.roundToInt
 
 @Composable
-fun OverviewTab(
-    viewModel: MainViewModel,
-    state: DashboardUiState
-) {
-    // Dialog State
-    val (showD1Dialog, setShowD1Dialog) = remember { mutableStateOf(false) }
-    val (showD2Dialog, setShowD2Dialog) = remember { mutableStateOf(false) }
+fun overviewContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
+    val state: LoadState<ForSession<Overview>?> by viewModel.overview.collectAsStateWithLifecycle()
+    val is24Hour: Boolean = is24HourClock()
+    return { sessionItems(state, viewModel::retry) { overview -> overviewItems(overview, is24Hour) } }
+}
 
-    if (showD1Dialog) {
-        DriverSelectionDialog(
-            drivers = state.availableDrivers,
-            onDriverSelected = { 
-                viewModel.selectDrivers(it, state.driver2 ?: it) // Safe fallback
-                setShowD1Dialog(false)
-            },
-            onDismissRequest = { setShowD1Dialog(false) }
-        )
+private fun LazyListScope.overviewItems(overview: Overview, is24Hour: Boolean) {
+    item(key = "summary") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile("${overview.summary.safetyCars}", "Safety car", Modifier.weight(1f).fillMaxHeight())
+                StatTile("${overview.summary.virtualSafetyCars}", "Virtual SC", Modifier.weight(1f).fillMaxHeight())
+                StatTile("${overview.summary.redFlags}", "Red flags", Modifier.weight(1f).fillMaxHeight())
+            }
+            overview.conditions?.let { ConditionsLine(it) }
+        }
     }
+    item(key = "classification-header") { SectionHeader("Classification", Modifier) {} }
+    if (overview.result.isEmpty()) {
+        item(key = "no-result") {
+            EmptyPanel("No classification", "It isn't published yet for this session.", Modifier.fillMaxWidth())
+        }
+    }
+    items(overview.result, key = { "result-${it.driver.number}" }) { ResultLine(it) }
+    item(key = "control-header") { SectionHeader("Race control", Modifier) {} }
+    if (overview.messages.isEmpty()) {
+        item(key = "no-messages") { EmptyPanel("Quiet session", "Race control sent no messages.", Modifier.fillMaxWidth()) }
+    }
+    items(overview.messages) { ControlLine(it, is24Hour) }
+}
 
-    if (showD2Dialog) {
-         DriverSelectionDialog(
-            drivers = state.availableDrivers,
-            onDriverSelected = { 
-                viewModel.selectDrivers(state.driver1 ?: it, it) // Safe fallback
-                setShowD2Dialog(false)
-            },
-            onDismissRequest = { setShowD2Dialog(false) }
-        )
-    }
-    
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+@Composable
+private fun ConditionsLine(conditions: Conditions) {
+    val parts: List<String> = listOfNotNull(
+        conditions.airCelsius?.let { "Air ${it.roundToInt()} °C" },
+        conditions.trackCelsius?.let { "Track ${it.roundToInt()} °C" },
+        conditions.humidityPercent?.let { "Humidity ${it.roundToInt()}%" },
+        if (conditions.rained) "Rain" else "Dry"
+    )
+    Text(parts.joinToString("  ·  "), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+}
+
+@Composable
+private fun ResultLine(row: ResultRow) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).cardSurface()
+            .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // 1. Header: Status & Weather
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Text(
+            text = row.position?.toString() ?: "—",
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(min = 26.dp)
+        )
+        TeamStripe(teamColor(row.driver.teamColour))
+        DriverAvatar(row.driver, 32.dp, Modifier)
+        Column(Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.pit_wall_command),
-                color = CyberCyan,
-                style = MaterialTheme.typography.titleLarge,
-                letterSpacing = 2.sp,
-                fontWeight = FontWeight.Black
+                text = row.driver.shortName,
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            
-            // Track Status Indicator
-            Box(
-                modifier = Modifier
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(InterGreen, Color(0xFF81C784))
-                        ), 
-                        RoundedCornerShape(4.dp)
-                    )
-                    .border(1.dp, TextPrimary.copy(alpha=0.3f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.track_clear), 
-                    color = Color.Black, 
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold
-                )
+            Text(
+                text = row.driver.teamName,
+                style = MaterialTheme.typography.labelSmall,
+                color = TextTertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(row.time, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, maxLines = 1)
+            if (row.points > 0.0) {
+                Text("+${formatPoints(row.points)} pts", style = MaterialTheme.typography.labelSmall, color = NeonGreen)
             }
         }
-        
-        // Error Banner
-        if (state.isError) {
-             Box(
-                 modifier = Modifier
-                     .fillMaxWidth()
-                     .background(F1Red)
-                     .clickable { viewModel.retry() }
-                     .padding(12.dp)
-             ) {
-                 Row(
-                     verticalAlignment = Alignment.CenterVertically,
-                     horizontalArrangement = Arrangement.Center,
-                     modifier = Modifier.fillMaxWidth()
-                 ) {
-                     Text(
-                         text = "CONNECTION LOST. TAP TO RETRY.",
-                         color = Color.White,
-                         style = MaterialTheme.typography.labelSmall,
-                         fontWeight = FontWeight.Bold
-                     )
-                 }
-             }
-        }
-        
-        // 2. Driver Comparison (or Empty State)
-        if (state.driver1 != null || state.driver2 != null) {
-            // LIVE DATA
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp), // Increased height for better layout
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                com.dhruvathaide.gridly.ui.components.DriverCompareCard(
-                    driver = state.driver1,
-                    telemetry = state.driver1Telemetry.lastOrNull(),
-                    interval = state.d1Interval,
-                    tyre = state.d1TyreCompound,
-                    tyreLife = state.d1TyreLife,
-                    pitStops = state.d1PitStops,
-                    sectors = state.d1Sectors ?: Triple("-", "-", "-"),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { setShowD1Dialog(true) }
-                )
-                
-                 com.dhruvathaide.gridly.ui.components.DriverCompareCard(
-                    driver = state.driver2,
-                    telemetry = state.driver2Telemetry.lastOrNull(),
-                    interval = state.d2Interval,
-                    tyre = state.d2TyreCompound,
-                    tyreLife = state.d2TyreLife,
-                    pitStops = state.d2PitStops,
-                    sectors = state.d2Sectors ?: Triple("-", "-", "-"),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { setShowD2Dialog(true) }
-                )
-            }
-        } else {
-            // WAITING STATE / ERROR STATE
-            com.dhruvathaide.gridly.ui.components.PitWallCard {
-                 Column(
-                     modifier = Modifier.fillMaxWidth().padding(24.dp),
-                     horizontalAlignment = Alignment.CenterHorizontally
-                 ) {
-                     Text(
-                        text = if (state.isError) stringResource(R.string.connection_failed) else stringResource(R.string.awaiting_live_feed),
-                        color = if (state.isError) F1Red else TextSecondary,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = state.errorMessage ?: (if (state.activeSession != null) stringResource(R.string.session_pending) else stringResource(R.string.no_data_link)),
-                        color = TextSecondary,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                    
-                    if (state.isError || (state.activeSession == null && !state.isLoading)) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { viewModel.retry() },
-                            colors = ButtonDefaults.buttonColors(containerColor = CyberCyan),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(stringResource(R.string.retry_connection), color = Color.Black, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                 }
-            }
-        }
-        
-        // 3. Gap Evolution Graph
-        com.dhruvathaide.gridly.ui.components.PitWallCard(title = stringResource(R.string.gap_evolution)) {
-             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-             ) {
-                 if (state.gapHistory.isNotEmpty()) {
-                     com.dhruvathaide.gridly.ui.components.GapEvolutionChart(
-                        gapHistory = state.gapHistory,
-                        modifier = Modifier.fillMaxSize()
-                     )
-                 } else {
-                     // Empty State
-                     Column(
-                         modifier = Modifier.align(Alignment.Center),
-                         horizontalAlignment = Alignment.CenterHorizontally
-                     ) {
-                         Text(stringResource(R.string.no_telemetry_data), color = TextSecondary, style = MaterialTheme.typography.labelSmall)
-                     }
-                 }
-             }
-        }
-
-        // 5. Race Control Terminal
-        com.dhruvathaide.gridly.ui.components.PitWallCard(title = stringResource(R.string.race_control_feed)) {
-             Column(modifier = Modifier.fillMaxWidth()) {
-                val msg = state.raceControlMessage ?: stringResource(R.string.system_normal)
-                Text(
-                    text = "> $msg",
-                    color = if (state.raceControlMessage != null) TextPrimary else TextSecondary,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontFamily = FontFamily.Monospace
-                )
-             }
-        }
-        
-        // Spacer for floating nav bar
-        Spacer(modifier = Modifier.height(80.dp))
     }
+}
+
+@Composable
+private fun ControlLine(message: ControlMessage, is24Hour: Boolean) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).cardSurface(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(Modifier.width(4.dp).fillMaxHeight().background(flagColor(message.kind)))
+        Column(Modifier.weight(1f).padding(top = 8.dp, end = 12.dp, bottom = 8.dp)) {
+            val whenText: String = listOfNotNull(
+                message.lap?.let { "Lap $it" },
+                formatClock(message.time, ZoneId.systemDefault(), is24Hour)
+            ).joinToString(" · ")
+            Text(whenText, style = MaterialTheme.typography.labelSmall, color = TextTertiary)
+            Text(message.text, style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+        }
+    }
+}
+
+private fun flagColor(kind: FlagKind): Color = when (kind) {
+    FlagKind.GREEN -> NeonGreen
+    FlagKind.YELLOW, FlagKind.SAFETY_CAR -> SafetyYellow
+    FlagKind.RED, FlagKind.PENALTY -> F1Red
+    FlagKind.BLUE -> CyberCyan
+    FlagKind.CHEQUERED -> HardWhite
+    FlagKind.NOTE -> TextTertiary
 }
