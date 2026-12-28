@@ -116,7 +116,7 @@ fun ErrorPanel(message: String, onRetry: () -> Unit, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(Modifier.size(width = 36.dp, height = 4.dp).background(F1Red))
-        Text("RED FLAG", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+        Text("TECHNICAL ISSUE", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
         Text(message, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, textAlign = TextAlign.Center)
         Button(onClick = onRetry) { Text("TRY AGAIN") }
     }
