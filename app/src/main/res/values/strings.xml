@@ -30,4 +30,6 @@
     <string name="widget_drivers_description">The drivers\' standings, with your favourite picked out</string>
     <string name="widget_pit_wall_label">Pit wall</string>
     <string name="widget_pit_wall_description">The running order during a session, otherwise the latest result</string>
+    <string name="widget_news_label">Latest news</string>
+    <string name="widget_news_description">The newest headline from your sources</string>
 </resources>

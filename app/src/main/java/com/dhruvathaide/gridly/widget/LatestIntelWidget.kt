@@ -5,92 +5,58 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
-import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
-import com.dhruvathaide.gridly.MainActivity
+import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.ageLabel
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import com.dhruvathaide.gridly.ui.theme.TextSecondary
+import java.time.Instant
 
 class LatestIntelWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LatestIntelWidget()
 }
 
-class LatestIntelWidget : GlanceAppWidget() {
+class LatestIntelWidget : SnapshotWidget() {
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // In real app, fetch from DB/News Repo. For now, static or simple text.
-        // We will just show a "Tap to read latest intel" if valid data isn't ready in WidgetManager.
-        // Or we can add `getLatestNews` to WidgetDataManager.
-        
-        provideContent {
-             GlanceTheme {
-                WidgetContent()
+    @Composable
+    override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
+        val context: Context = LocalContext.current
+        val section: Section<NewsCard>? = snapshot.news
+        WidgetFrame("Latest news", section?.asOfMs, accent, openApp(context)) {
+            val headline: Headline? = section?.card?.headline
+            when {
+                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.NEWS), openApp(context))
+                section.card.isEverySourceOff -> WidgetMessage("Every news source is switched off.", openApp(context))
+                headline == null -> WidgetMessage("No headlines right now.", openApp(context))
+                else -> Story(headline)
             }
         }
     }
 
     @Composable
-    private fun WidgetContent() {
+    private fun Story(headline: Headline) {
+        val context: Context = LocalContext.current
+        val age: String? = headline.publishedAtMs?.let { ageLabel(Instant.ofEpochMilli(it), Instant.now()) }
         Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .background(ColorProvider(Color(0xFF101010)))
-                .clickable(
-                    actionStartActivity(
-                        android.content.Intent(
-                            androidx.glance.LocalContext.current, 
-                            MainActivity::class.java
-                        )
-                    )
-                )
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.Start
+            GlanceModifier.fillMaxSize().clickable(openApp(context)),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Text(headline.title, style = textStyle(TextPrimary, 14.sp, FontWeight.Bold), maxLines = 3)
+            Spacer(GlanceModifier.height(4.dp))
             Text(
-                text = "LATEST INTEL",
-                style = TextStyle(
-                    color = ColorProvider(Color(0xFFE10600)),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-            
-            Spacer(modifier = GlanceModifier.height(8.dp))
-            
-            Text(
-                text = "Breaking: New Regulations Announced for 2026 Season",
-                style = TextStyle(
-                     color = ColorProvider(Color.White),
-                     fontSize = 16.sp,
-                     fontWeight = FontWeight.Bold
-                ),
-                maxLines = 2
-            )
-            
-            Spacer(modifier = GlanceModifier.height(8.dp))
-            
-            Text(
-                text = "Tap to read more on Gridly",
-                style = TextStyle(
-                    color = ColorProvider(Color.Gray),
-                    fontSize = 12.sp
-                )
+                listOfNotNull(headline.source, age).joinToString(" · "),
+                style = textStyle(TextSecondary, 11.sp, FontWeight.Normal),
+                maxLines = 1
             )
         }
     }
