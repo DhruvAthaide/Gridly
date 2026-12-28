@@ -1,445 +1,130 @@
 package com.dhruvathaide.gridly.ui.home
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.runtime.*
-import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-import com.dhruvathaide.gridly.R
-import com.dhruvathaide.gridly.data.MockDataProvider
-import com.dhruvathaide.gridly.ui.theme.*
-import com.dhruvathaide.gridly.ui.components.F1AngledShape
-import com.dhruvathaide.gridly.ui.components.F1RedStrip
-import kotlinx.coroutines.delay
-import java.util.concurrent.TimeUnit
-import java.time.Instant
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhruvathaide.gridly.data.news.NewsDigest
+import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.LoadState
+import com.dhruvathaide.gridly.domain.ResultRow
+import com.dhruvathaide.gridly.domain.Session
+import com.dhruvathaide.gridly.ui.common.Calendar
+import com.dhruvathaide.gridly.ui.common.ForSession
+import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
+import com.dhruvathaide.gridly.ui.design.EmptyPanel
+import com.dhruvathaide.gridly.ui.design.LoadContent
+import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
+import com.dhruvathaide.gridly.ui.design.SectionHeader
+import com.dhruvathaide.gridly.ui.design.Skeleton
+import com.dhruvathaide.gridly.ui.design.slantShape
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Width from which the next session and the last race sit side by side. */
+private val TWO_COLUMNS_FROM: Dp = 640.dp
+
 @Composable
-fun HomeScreen(
-    viewModel: com.dhruvathaide.gridly.ui.MainViewModel,
-    onNewsClick: (String) -> Unit
-) {
-    val state by viewModel.uiState.collectAsState()
-    val session = state.raceSession ?: state.activeSession
-    val context = LocalContext.current
+fun HomeScreen(onNewsClick: (String) -> Unit) {
+    val viewModel: HomeViewModel = viewModel()
+    val schedule: LoadState<Calendar> by viewModel.schedule.collectAsStateWithLifecycle()
+    val lastRace: LoadState<ForSession<List<ResultRow>>?> by viewModel.lastRace.collectAsStateWithLifecycle()
+    val news: LoadState<NewsDigest> by viewModel.news.collectAsStateWithLifecycle()
+    val settings: Settings by viewModel.settings.collectAsStateWithLifecycle()
+    var filtering: Boolean by rememberSaveable { mutableStateOf(false) }
 
-    var showFilterSheet by remember { mutableStateOf(false) }
-
-    if (showFilterSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showFilterSheet = false },
-            containerColor = SurfaceElevated,
-            contentColor = TextPrimary
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val twoColumns: Boolean = maxWidth >= TWO_COLUMNS_FROM
+        LazyColumn(
+            modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxSize(),
+            contentPadding = PaddingValues(SCREEN_PADDING),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "INTEL SOURCES",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                state.newsFilters.forEach { source ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.toggleNewsFilter(context, source.url) }
-                            .padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = source.isSelected,
-                            onCheckedChange = null,
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = F1Red,
-                                uncheckedColor = TextTertiary,
-                                checkmarkColor = Color.White
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = source.name,
-                            color = if (source.isSelected) TextPrimary else TextSecondary,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+            item(key = "wordmark") { Wordmark() }
+            // The last race is read from the calendar, so without one a second panel would repeat the error.
+            val raceKnown: Boolean = schedule !is LoadState.Failed
+            if (twoColumns) {
+                item(key = "race") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        NextSection(schedule, viewModel::retry, Modifier.weight(1f))
+                        if (raceKnown) LastRaceSection(lastRace, viewModel::retry, Modifier.weight(1f))
                     }
-                    HorizontalDivider(color = DividerColor)
+                }
+            } else {
+                item(key = "next") { NextSection(schedule, viewModel::retry, Modifier.fillMaxWidth()) }
+                if (raceKnown) item(key = "last") { LastRaceSection(lastRace, viewModel::retry, Modifier.fillMaxWidth()) }
+            }
+            item(key = "news-header") {
+                SectionHeader("Latest news", Modifier) {
+                    TextButton(onClick = { filtering = true }) { Text("SOURCES") }
                 }
             }
+            newsItems(news, settings.mutedFeeds, viewModel::retry, onNewsClick)
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DarkAsphalt)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-        ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "GRIDLY",
-                    color = F1Red,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp
-                )
-                Spacer(modifier = Modifier.weight(1f))
-            }
-
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 80.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                // HERO SECTION
-                item {
-                    if (session != null) {
-                        HeroRaceCard(session)
-                    } else {
-                        EmptyHeroCard()
-                    }
-                }
-
-                // COUNTDOWN SECTION
-                item {
-                    if (session != null) {
-                        F1Countdown(session.dateStart)
-                    }
-                }
-
-                // NEWS HEADER
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(F1AngledShape)
-                                .background(F1Red)
-                                .padding(horizontal = 20.dp, vertical = 5.dp)
-                        ) {
-                            Text(
-                                text = "LATEST INTEL",
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        IconButton(onClick = { showFilterSheet = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Filter",
-                                tint = TextTertiary
-                            )
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(F1RedStrip)
-                    )
-                }
-
-                // NEWS LIST
-                items(state.newsFeed) { item ->
-                    NewsItemRow(item) { onNewsClick(item.url) }
-                }
-            }
-        }
+    if (filtering) {
+        NewsSourcesSheet(settings.mutedFeeds, viewModel::setFeedMuted) { filtering = false }
     }
 }
 
 @Composable
-fun HeroRaceCard(session: com.dhruvathaide.gridly.data.remote.model.SessionDto) {
-    val context = LocalContext.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(280.dp)
-    ) {
-        val trackRes = com.dhruvathaide.gridly.ui.common.ResourceHelper.getTrackMap(
-            context,
-            session.countryName ?: "",
-            session.location ?: ""
-        )
-
-        Image(
-            painter = painterResource(id = trackRes),
-            contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .size(360.dp)
-                .offset(x = 80.dp)
-                .alpha(0.07f),
-            colorFilter = ColorFilter.tint(CyberCyan)
-        )
-
-        // Bottom gradient fade
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(120.dp)
-                .align(Alignment.BottomCenter)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, DarkAsphalt)
-                    )
-                )
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        ) {
-            Text(
-                text = "UP NEXT",
-                color = CyberCyan,
-                style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 2.sp
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = session.circuitShortName?.uppercase() ?: "UNKNOWN",
-                style = MaterialTheme.typography.displayLarge,
-                color = TextPrimary,
-                lineHeight = 44.sp
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(4.dp)
-                        .background(F1Red, CircleShape)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = (session.location?.uppercase() ?: "UNKNOWN"),
-                    color = TextSecondary,
-                    style = MaterialTheme.typography.titleSmall,
-                    letterSpacing = 1.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun EmptyHeroCard() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(280.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "OFF SEASON",
-                style = MaterialTheme.typography.displayLarge,
-                color = TextTertiary.copy(alpha = 0.3f)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "AWAITING RACE CALENDAR",
-                color = F1Red,
-                style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 2.sp
-            )
-        }
-    }
-}
-
-@Composable
-fun F1Countdown(targetDateIso: String?) {
-    var remainingMillis by remember(targetDateIso) {
-        mutableStateOf(calculateRemaining(targetDateIso))
-    }
-
-    LaunchedEffect(targetDateIso) {
-        while (remainingMillis > 0) {
-            delay(1000)
-            remainingMillis = calculateRemaining(targetDateIso)
-        }
-    }
-
-    if (remainingMillis <= 0L) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(F1Red, F1RedDark)
-                    )
-                )
-                .padding(vertical = 14.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "LIGHTS OUT",
-                color = Color.White,
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 2.sp
-            )
-        }
-    } else {
-        val days = TimeUnit.MILLISECONDS.toDays(remainingMillis)
-        val hours = TimeUnit.MILLISECONDS.toHours(remainingMillis) % 24
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(remainingMillis) % 60
-        val seconds = TimeUnit.MILLISECONDS.toSeconds(remainingMillis) % 60
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(CarbonFiber)
-                .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
-                .padding(vertical = 14.dp, horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            CountdownUnit(days.toInt(), "DAYS")
-            CountdownDivider()
-            CountdownUnit(hours.toInt(), "HRS")
-            CountdownDivider()
-            CountdownUnit(minutes.toInt(), "MINS")
-            CountdownDivider()
-            CountdownUnit(seconds.toInt(), "SECS")
-        }
-    }
-}
-
-@Composable
-fun CountdownUnit(value: Int, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun Wordmark() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(22.dp).height(20.dp).clip(slantShape(10.dp)).background(MaterialTheme.colorScheme.primary))
         Text(
-            text = String.format("%02d", value),
-            style = MaterialTheme.typography.displayMedium,
+            text = "GRIDLY",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Black,
             color = TextPrimary,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            fontSize = 28.sp
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = F1Red,
-            letterSpacing = 1.sp
+            modifier = Modifier.padding(start = 8.dp)
         )
     }
 }
 
 @Composable
-fun CountdownDivider() {
-    Text(
-        text = ":",
-        color = TextTertiary,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(horizontal = 2.dp)
-    )
+private fun NextSection(schedule: LoadState<Calendar>, onRetry: () -> Unit, modifier: Modifier) {
+    LoadContent(schedule, onRetry, modifier, loading = { Skeleton(300.dp, Modifier.fillMaxWidth()) }) { calendar ->
+        val next: Session? = calendar.selection.current
+        if (next == null) {
+            EmptyPanel("Season complete", "The next season's calendar isn't published yet.", Modifier.fillMaxWidth())
+        } else {
+            NextSessionCard(next, onRetry, Modifier.fillMaxWidth())
+        }
+    }
 }
 
 @Composable
-fun NewsItemRow(item: MockDataProvider.NewsItem, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 8.dp)
-    ) {
-        Column(
-            modifier = Modifier.width(56.dp),
-            horizontalAlignment = Alignment.End
-        ) {
-            Text(
-                text = item.timeAgo.uppercase(),
-                color = CyberCyan,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.5.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.width(14.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = item.title,
-                color = TextPrimary,
-                style = MaterialTheme.typography.titleSmall,
-                lineHeight = 20.sp
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-                text = item.subtitle,
-                color = TextSecondary,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2
-            )
+private fun LastRaceSection(lastRace: LoadState<ForSession<List<ResultRow>>?>, onRetry: () -> Unit, modifier: Modifier) {
+    LoadContent(lastRace, onRetry, modifier, loading = { Skeleton(240.dp, Modifier.fillMaxWidth()) }) { race ->
+        if (race == null) {
+            EmptyPanel("No races yet", "The first result appears after the first race.", Modifier.fillMaxWidth())
+        } else {
+            PodiumCard(race.session, race.data, Modifier.fillMaxWidth())
         }
     }
-    HorizontalDivider(
-        color = DividerColor,
-        modifier = Modifier.padding(start = 90.dp, end = 20.dp),
-        thickness = 0.5.dp
-    )
-}
-
-fun calculateRemaining(targetDateIso: String?): Long {
-    if (targetDateIso == null) return 0L
-    return try {
-        val target = Instant.parse(targetDateIso).toEpochMilli()
-        val now = Instant.now().toEpochMilli()
-        (target - now).coerceAtLeast(0L)
-    } catch (e: Exception) { 0L }
 }
