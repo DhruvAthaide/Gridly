@@ -113,6 +113,24 @@ class F1RepositoryTest {
     }
 
     @Test
+    fun `a calendar still loads when the meeting names fail`() = runTest {
+        val engine = MockEngine { request ->
+            if (request.url.encodedPath.endsWith("/meetings")) respond("down", HttpStatusCode.InternalServerError)
+            else respond(fixture("sessions_2026.json"), HttpStatusCode.OK)
+        }
+        var clock = 0L
+        val limiter = RateLimiter(100, 1_000) { clock += 10L; clock }
+        val repository = F1Repository(OpenF1Client(HttpClient(engine), "https://example.test/v1", limiter), MemoryStore()) {
+            Instant.parse("2026-12-28T12:00:00Z")
+        }
+
+        val last = repository.sessions(2026, Duration.ofDays(1)).toList().last() as LoadState.Ready
+
+        assertTrue(last.data.all { it.meetingName.endsWith("Grand Prix") || it.meetingName == "Testing" })
+        assertTrue(last.refreshError != null)
+    }
+
+    @Test
     fun `data stored during a session is downloaded again after it`() = runTest {
         val store = MemoryStore()
         val calls = mutableListOf<String>()

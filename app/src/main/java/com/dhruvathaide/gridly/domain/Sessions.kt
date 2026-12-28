@@ -39,8 +39,10 @@ data class Session(
 
 private const val GRAND_PRIX = " Grand Prix"
 
-/** What a session's weekend is called when OpenF1 lists no meeting for it. */
-fun grandPrixOf(session: Session): String = session.countryName.ifEmpty { session.location } + GRAND_PRIX
+/** What a session's weekend is called when OpenF1 lists no meeting for it. Test days are numbered. */
+fun unlistedMeetingName(session: Session): String =
+    if (session.name.startsWith("Day ")) "Testing"
+    else session.countryName.ifEmpty { session.location } + GRAND_PRIX
 
 private val SETTLE_TIME: Duration = Duration.ofDays(1)
 

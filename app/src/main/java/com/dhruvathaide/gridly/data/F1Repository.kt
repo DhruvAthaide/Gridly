@@ -27,10 +27,10 @@ import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.Session
 import com.dhruvathaide.gridly.domain.combineStates
 import com.dhruvathaide.gridly.domain.dataOrNull
-import com.dhruvathaide.gridly.domain.grandPrixOf
 import com.dhruvathaide.gridly.domain.selectSessions
 import com.dhruvathaide.gridly.domain.sessionListMaxAge
 import com.dhruvathaide.gridly.domain.toSession
+import com.dhruvathaide.gridly.domain.unlistedMeetingName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -75,7 +75,7 @@ class F1Repository(
         val unnamed: Flow<LoadState<List<Session>>> = cached(request, maxAge) { body ->
             convertDates(request.path) { decodeRows<SessionDto>(request.path, body).map { it.toSession("") } }
         }
-        return combine(unnamed, meetings) { sessions, named -> combineStates(sessions, named, ::withMeetingNames) }
+        return combine(unnamed, meetings, ::nameSessions)
     }
 
     /**
@@ -252,9 +252,23 @@ class F1Repository(
     }
 }
 
+/** Meeting names are only labels, so a calendar that has loaded is not held back when they fail. */
+private fun nameSessions(
+    sessions: LoadState<List<Session>>,
+    meetings: LoadState<List<MeetingDto>>
+): LoadState<List<Session>> =
+    if (sessions is LoadState.Ready && meetings is LoadState.Failed) {
+        sessions.copy(
+            data = withMeetingNames(sessions.data, emptyList()),
+            refreshError = sessions.refreshError ?: meetings.message
+        )
+    } else {
+        combineStates(sessions, meetings, ::withMeetingNames)
+    }
+
 private fun withMeetingNames(sessions: List<Session>, meetings: List<MeetingDto>): List<Session> {
     val names: Map<Int, String> = meetings.associate { it.meetingKey to it.meetingName }
-    return sessions.map { it.copy(meetingName = names[it.meetingKey] ?: grandPrixOf(it)) }
+    return sessions.map { it.copy(meetingName = names[it.meetingKey] ?: unlistedMeetingName(it)) }
 }
 
 /**
