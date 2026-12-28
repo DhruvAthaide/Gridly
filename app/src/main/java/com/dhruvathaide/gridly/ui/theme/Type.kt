@@ -2,103 +2,39 @@ package com.dhruvathaide.gridly.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.dhruvathaide.gridly.R
+
+/** Titillium Web (SIL OFL, see assets/licenses). Its digits share one width, so timings don't jitter. */
+val Titillium = FontFamily(
+    Font(R.font.titillium_regular, FontWeight.Normal),
+    Font(R.font.titillium_semibold, FontWeight.Medium),
+    Font(R.font.titillium_semibold, FontWeight.SemiBold),
+    Font(R.font.titillium_bold, FontWeight.Bold),
+    Font(R.font.titillium_black, FontWeight.Black)
+)
+
+private fun style(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit): TextStyle =
+    TextStyle(fontFamily = Titillium, fontWeight = weight, fontSize = size, lineHeight = line, letterSpacing = spacing)
 
 val F1Typography = Typography(
-    // Big hero numbers / circuit names
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Black,
-        fontSize = 44.sp,
-        letterSpacing = (-1.5).sp,
-        lineHeight = 48.sp
-    ),
-    // Section headers, countdown numbers
-    displayMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        letterSpacing = (-0.5).sp,
-        lineHeight = 32.sp
-    ),
-    // Smaller display text
-    displaySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        letterSpacing = 0.sp,
-        lineHeight = 28.sp
-    ),
-    // Screen titles
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        letterSpacing = 0.sp,
-        lineHeight = 26.sp
-    ),
-    // Card titles
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        letterSpacing = 0.1.sp,
-        lineHeight = 22.sp
-    ),
-    // Subtitle
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        letterSpacing = 0.1.sp,
-        lineHeight = 20.sp
-    ),
-    // Body text
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        letterSpacing = 0.25.sp,
-        lineHeight = 22.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        letterSpacing = 0.25.sp,
-        lineHeight = 20.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        letterSpacing = 0.4.sp,
-        lineHeight = 16.sp
-    ),
-    // Technical monospace labels (timing, telemetry)
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        letterSpacing = 0.5.sp,
-        lineHeight = 18.sp
-    ),
-    // Section headers, tab labels
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        letterSpacing = 1.sp,
-        lineHeight = 16.sp
-    ),
-    // Tiny labels (timestamps, units)
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
-        letterSpacing = 0.8.sp,
-        lineHeight = 14.sp
-    )
+    displayLarge = style(FontWeight.Black, 44.sp, 48.sp, (-0.5).sp),
+    displayMedium = style(FontWeight.Bold, 32.sp, 38.sp, 0.sp),
+    displaySmall = style(FontWeight.Bold, 24.sp, 30.sp, 0.sp),
+    headlineLarge = style(FontWeight.Black, 30.sp, 36.sp, 0.sp),
+    headlineMedium = style(FontWeight.Bold, 26.sp, 32.sp, 0.sp),
+    headlineSmall = style(FontWeight.Bold, 22.sp, 28.sp, 0.sp),
+    titleLarge = style(FontWeight.Bold, 20.sp, 26.sp, 0.sp),
+    titleMedium = style(FontWeight.SemiBold, 16.sp, 22.sp, 0.1.sp),
+    titleSmall = style(FontWeight.SemiBold, 14.sp, 20.sp, 0.1.sp),
+    bodyLarge = style(FontWeight.Normal, 16.sp, 24.sp, 0.2.sp),
+    bodyMedium = style(FontWeight.Normal, 14.sp, 20.sp, 0.2.sp),
+    bodySmall = style(FontWeight.Normal, 12.sp, 17.sp, 0.2.sp),
+    labelLarge = style(FontWeight.Bold, 14.sp, 18.sp, 0.4.sp),
+    labelMedium = style(FontWeight.Bold, 12.sp, 16.sp, 1.sp),
+    labelSmall = style(FontWeight.SemiBold, 11.sp, 15.sp, 0.8.sp)
 )
