@@ -33,7 +33,7 @@ object WidgetDataManager {
             // 1. Next Race
             val nextRace = sessions.firstOrNull { 
                 try {
-                    Instant.parse(it.dateEnd).isAfter(now)
+                    java.time.OffsetDateTime.parse(it.dateEnd).toInstant().isAfter(now)
                 } catch (e: Exception) { false }
             } ?: sessions.lastOrNull() 
             
@@ -44,7 +44,7 @@ object WidgetDataManager {
             // 2. Standings & Drivers
             val lastRace = sessions.lastOrNull { 
                  try {
-                    Instant.parse(it.dateEnd).isBefore(now)
+                    java.time.OffsetDateTime.parse(it.dateEnd).toInstant().isBefore(now)
                 } catch (e: Exception) { false }
             }
             

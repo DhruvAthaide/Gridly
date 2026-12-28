@@ -96,7 +96,7 @@ class RaceCountdownWidget : GlanceAppWidget() {
                 
                 // Timer Logic
                 val now = Instant.now()
-                val start = try { Instant.parse(session.dateStart) } catch(e: Exception) { now }
+                val start = try { java.time.OffsetDateTime.parse(session.dateStart).toInstant() } catch(e: Exception) { now }
                 
                 if (start.isAfter(now)) {
                     val days = ChronoUnit.DAYS.between(now, start)
