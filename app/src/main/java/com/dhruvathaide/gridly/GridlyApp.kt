@@ -19,6 +19,7 @@ import com.dhruvathaide.gridly.data.news.NewsRepository
 import com.dhruvathaide.gridly.data.openf1.OpenF1Client
 import com.dhruvathaide.gridly.data.openf1.RateLimiter
 import com.dhruvathaide.gridly.data.settings.SettingsStore
+import com.dhruvathaide.gridly.reminders.SessionReminders
 import com.dhruvathaide.gridly.widget.WidgetStore
 import com.dhruvathaide.gridly.widget.worker.WidgetUpdateWorker
 import io.ktor.client.HttpClient
@@ -67,19 +68,25 @@ class AppGraph(context: Context) {
     /** Where live timing serves team radio clips. */
     val liveStaticBase: String = BuildConfig.LIVE_HUB_URL.removeSuffix("/signalrcore") + "/static/"
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val reminders = SessionReminders(context, repository, settings)
 
     /** One system callback shared by every screen that watches the connection. */
     val online: Flow<Boolean> =
         NetworkMonitor(context).online.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     init {
-        // Widgets only redraw by themselves while Glance is composing them.
+        // Widgets only redraw by themselves while Glance is composing them, and a reminder's alarm
+        // has to follow the settings too.
         settings.settings
             .map { it.copy(userName = "") } // no widget shows the name
             .distinctUntilChanged()
             .drop(1)
-            .onEach { WidgetUpdateWorker.refreshNow(context, ExistingWorkPolicy.REPLACE) }
+            .onEach {
+                WidgetUpdateWorker.refreshNow(context, ExistingWorkPolicy.REPLACE)
+                reminders.schedule()
+            }
             .launchIn(scope)
     }
 

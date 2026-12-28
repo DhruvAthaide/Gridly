@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.dhruvathaide.gridly.ui.design.LocalReveal
 import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.shell.GridlyShell
@@ -21,6 +22,7 @@ import com.dhruvathaide.gridly.ui.theme.F1Red
 import com.dhruvathaide.gridly.ui.theme.GridlyTheme
 import com.dhruvathaide.gridly.ui.theme.colorFromHex
 import com.dhruvathaide.gridly.widget.refreshPlacedWidgets
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             refreshPlacedWidgets(this)
+            lifecycleScope.launch { appGraph.reminders.schedule() }
             pending = requestFrom(intent)
         }
 

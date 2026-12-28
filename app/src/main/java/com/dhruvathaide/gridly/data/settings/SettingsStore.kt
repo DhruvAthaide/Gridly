@@ -22,6 +22,7 @@ data class Settings(
     val temperatureUnit: TemperatureUnit,
     val clockZone: ClockZone,
     val spoilerFree: Boolean,
+    val reminders: Boolean,
     /** Sessions whose outcome the user has asked to see while spoiler-free. */
     val revealedSessions: Set<Int>
 ) {
@@ -38,6 +39,7 @@ private const val KEY_TEMPERATURE_UNIT = "temperature_unit"
 private const val KEY_CLOCK_ZONE = "clock_zone"
 private const val KEY_SPOILER_FREE = "spoiler_free"
 private const val KEY_REVEALED = "revealed_sessions"
+private const val KEY_REMINDERS = "session_reminders"
 
 // Where versions before 1.1 kept the profile name and team colour.
 private const val OLD_PREFS_NAME = "gridly_prefs"
@@ -101,6 +103,11 @@ class SettingsStore(context: Context) {
         state.update { it.copy(spoilerFree = enabled) }
     }
 
+    fun setReminders(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_REMINDERS, enabled) }
+        state.update { it.copy(reminders = enabled) }
+    }
+
     fun reveal(sessionKey: Int) {
         val updated: Set<Int> = state.value.revealedSessions + sessionKey
         prefs.edit { putStringSet(KEY_REVEALED, updated.map(Int::toString).toSet()) }
@@ -127,6 +134,7 @@ class SettingsStore(context: Context) {
             ?: TemperatureUnit.CELSIUS,
         clockZone = prefs.getString(KEY_CLOCK_ZONE, null)?.let(ClockZone::valueOf) ?: ClockZone.YOURS,
         spoilerFree = prefs.getBoolean(KEY_SPOILER_FREE, false),
+        reminders = prefs.getBoolean(KEY_REMINDERS, false),
         revealedSessions = prefs.getStringSet(KEY_REVEALED, null)?.map(String::toInt)?.toSet() ?: emptySet()
     )
 }

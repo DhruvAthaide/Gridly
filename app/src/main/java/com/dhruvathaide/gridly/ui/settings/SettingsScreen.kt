@@ -1,6 +1,13 @@
 package com.dhruvathaide.gridly.ui.settings
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings as SystemSettings
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,6 +63,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhruvathaide.gridly.BuildConfig
@@ -138,8 +148,17 @@ fun SettingsScreen() {
                     modifier = Modifier
                 )
             }
+            item(key = "reminder-header") { SectionHeader("Reminders", Modifier) {} }
+            item(key = "reminder") { ReminderSwitch(settings.reminders, viewModel::setReminders) }
             item(key = "spoiler-header") { SectionHeader("Spoilers", Modifier) {} }
-            item(key = "spoiler") { SpoilerSwitch(settings.spoilerFree, viewModel::setSpoilerFree) }
+            item(key = "spoiler") {
+                SwitchCard(
+                    title = "Spoiler-free",
+                    description = "Keeps results, standings and headlines covered until you ask to see them.",
+                    checked = settings.spoilerFree,
+                    onChange = viewModel::setSpoilerFree
+                )
+            }
             item(key = "news-header") { SectionHeader("News sources", Modifier) {} }
             item(key = "news") { Sources(settings.mutedFeeds, viewModel::setFeedMuted) }
             item(key = "data-header") { SectionHeader("Saved data", Modifier) {} }
@@ -314,26 +333,59 @@ private fun Units(
     }
 }
 
+/** Shows off while Android blocks notifications, whatever was chosen, and offers the way to allow them. */
 @Composable
-private fun SpoilerSwitch(enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun ReminderSwitch(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val context: Context = LocalContext.current
+    val manager: NotificationManagerCompat = NotificationManagerCompat.from(context)
+    var allowed: Boolean by remember { mutableStateOf(manager.areNotificationsEnabled()) }
+    var refused: Boolean by rememberSaveable { mutableStateOf(false) }
+    // The permission can change in system settings while the app is in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = manager.areNotificationsEnabled() }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        allowed = granted
+        refused = !granted
+        onChange(granted)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SwitchCard(
+            title = "Session reminders",
+            description = "A notification one to two hours before each session starts.",
+            checked = enabled && allowed
+        ) { wanted ->
+            if (wanted && !allowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                onChange(wanted)
+            }
+        }
+        if (!allowed && (enabled || refused)) {
+            TextButton(onClick = {
+                context.startActivity(
+                    Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(SystemSettings.EXTRA_APP_PACKAGE, context.packageName)
+                )
+            }) { Text("ALLOW NOTIFICATIONS IN SYSTEM SETTINGS") }
+        }
+    }
+}
+
+@Composable
+private fun SwitchCard(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .cardSurface()
-            .toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Spoiler-free", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-            Text(
-                "Keeps results, standings and headlines covered until you ask to see them.",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
-            )
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
-        Switch(checked = enabled, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

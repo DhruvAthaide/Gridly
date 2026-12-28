@@ -86,6 +86,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         graph.settings.setSpoilerFree(enabled)
     }
 
+    fun setReminders(enabled: Boolean) {
+        graph.settings.setReminders(enabled)
+    }
+
     fun setAccent(hex: String) {
         graph.settings.setAccent(hex)
     }
