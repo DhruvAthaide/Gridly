@@ -16,3 +16,4 @@ local.properties
 
 gridly-keystore.jks
 keystore-information.txt
+.kotlin/
