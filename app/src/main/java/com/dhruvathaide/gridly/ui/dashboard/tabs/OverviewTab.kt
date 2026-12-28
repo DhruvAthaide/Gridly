@@ -50,14 +50,14 @@ import com.dhruvathaide.gridly.ui.design.TeamStripe
 import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.is24HourClock
 import com.dhruvathaide.gridly.ui.design.teamColor
-import com.dhruvathaide.gridly.ui.theme.CyberCyan
 import com.dhruvathaide.gridly.ui.theme.F1Red
+import com.dhruvathaide.gridly.ui.theme.FlagBlue
 import com.dhruvathaide.gridly.ui.theme.HardWhite
-import com.dhruvathaide.gridly.ui.theme.NeonGreen
 import com.dhruvathaide.gridly.ui.theme.SafetyYellow
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import com.dhruvathaide.gridly.ui.theme.TimingGreen
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -152,7 +152,7 @@ private fun ResultLine(row: ResultRow) {
         Column(horizontalAlignment = Alignment.End) {
             Text(row.time, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, maxLines = 1)
             if (row.points > 0.0) {
-                Text("+${formatPoints(row.points)} pts", style = MaterialTheme.typography.labelSmall, color = NeonGreen)
+                Text("+${formatPoints(row.points)} pts", style = MaterialTheme.typography.labelSmall, color = TimingGreen)
             }
         }
     }
@@ -177,10 +177,10 @@ fun ControlLine(message: ControlMessage, zone: ZoneId, is24Hour: Boolean) {
 }
 
 fun flagColor(kind: FlagKind): Color = when (kind) {
-    FlagKind.GREEN -> NeonGreen
+    FlagKind.GREEN -> TimingGreen
     FlagKind.YELLOW, FlagKind.SAFETY_CAR -> SafetyYellow
     FlagKind.RED, FlagKind.PENALTY -> F1Red
-    FlagKind.BLUE -> CyberCyan
+    FlagKind.BLUE -> FlagBlue
     FlagKind.CHEQUERED -> HardWhite
     FlagKind.NOTE -> TextTertiary
 }

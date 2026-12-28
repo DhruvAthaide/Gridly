@@ -25,7 +25,7 @@ fun GridlyTheme(accent: Color, content: @Composable () -> Unit) {
             onPrimary = contentColorOn(accent),
             primaryContainer = accent.copy(alpha = 0.22f),
             onPrimaryContainer = TextPrimary,
-            secondary = CyberCyan,
+            secondary = FlagBlue,
             onSecondary = Color.Black,
             secondaryContainer = SurfaceHighlight,
             onSecondaryContainer = TextPrimary,

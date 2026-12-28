@@ -43,13 +43,13 @@ import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.slantShape
 import com.dhruvathaide.gridly.ui.design.teamColor
 import com.dhruvathaide.gridly.ui.theme.MediumYellow
-import com.dhruvathaide.gridly.ui.theme.NeonGreen
 import com.dhruvathaide.gridly.ui.theme.PurpleSector
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
 import com.dhruvathaide.gridly.ui.theme.SurfaceHighlight
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import com.dhruvathaide.gridly.ui.theme.TimingGreen
 
 private const val NOTHING = "-"
 private const val MAX_COMPARED = 2
@@ -85,7 +85,7 @@ fun LazyListScope.liveTimingItems(board: LiveBoard, compared: List<Int>, onCompa
 
 private fun markColor(mark: TimeMark, plain: Color): Color = when (mark) {
     TimeMark.OVERALL_BEST -> PurpleSector
-    TimeMark.PERSONAL_BEST -> NeonGreen
+    TimeMark.PERSONAL_BEST -> TimingGreen
     TimeMark.NONE -> plain
 }
 

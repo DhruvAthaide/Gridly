@@ -66,11 +66,11 @@ import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.teamColor
 import com.dhruvathaide.gridly.ui.shell.Table
-import com.dhruvathaide.gridly.ui.theme.NeonGreen
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import com.dhruvathaide.gridly.ui.theme.TimingGreen
 
 @Composable
 fun StandingsScreen(requestedTable: Table?, onTableShown: () -> Unit) {
@@ -262,7 +262,7 @@ private fun PointsColumn(points: Double, gained: Double, gap: Double) {
     Column(horizontalAlignment = Alignment.End) {
         Text(formatPoints(points), style = MaterialTheme.typography.titleLarge, color = TextPrimary, maxLines = 1)
         if (gained > 0.0) {
-            Text("+${formatPoints(gained)}", style = MaterialTheme.typography.labelSmall, color = NeonGreen)
+            Text("+${formatPoints(gained)}", style = MaterialTheme.typography.labelSmall, color = TimingGreen)
         }
         Text(
             text = if (gap <= 0.0) "LEADER" else "-${formatPoints(gap)}",
