@@ -10,7 +10,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -26,15 +25,9 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dhruvathaide.gridly.MainActivity
-import com.dhruvathaide.gridly.widget.worker.WidgetUpdateWorker
 
-class LatestIntelWidgetReceiver : GlanceAppWidgetReceiver() {
+class LatestIntelWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LatestIntelWidget()
-    
-    override fun onEnabled(context: Context) {
-        super.onEnabled(context)
-        WidgetUpdateWorker.enqueue(context)
-    }
 }
 
 class LatestIntelWidget : GlanceAppWidget() {

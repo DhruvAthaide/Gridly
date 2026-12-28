@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dhruvathaide.gridly.AppGraph
-import com.dhruvathaide.gridly.BuildConfig
 import com.dhruvathaide.gridly.appGraph
 import com.dhruvathaide.gridly.data.audio.Playback
 import com.dhruvathaide.gridly.data.audio.RadioPlayer
@@ -60,8 +59,6 @@ class LiveViewModel(application: Application) : AndroidViewModel(application) {
     private val graph: AppGraph = application.appGraph
     private val retries = MutableStateFlow(0)
     private val whileVisible: SharingStarted = SharingStarted.WhileSubscribed(KEEP_ALIVE_MS)
-    private val staticBase: String = BuildConfig.LIVE_HUB_URL.removeSuffix("/signalrcore") + "/static/"
-
     private val player = RadioPlayer(application)
     val playback: StateFlow<Playback?> = player.playback
 
@@ -89,7 +86,7 @@ class LiveViewModel(application: Application) : AndroidViewModel(application) {
             emit(it)
             delay(SAMPLE_MS)
         }
-        .map { state -> state.mapData { liveBoard(it, staticBase) } }
+        .map { state -> state.mapData { liveBoard(it, graph.liveStaticBase) } }
         .flowOn(Dispatchers.Default)
         .onEach { state -> state.dataOrNull()?.let { board -> gapLog.update { it.record(board) } } }
         .stateIn(viewModelScope, whileVisible, LoadState.Loading)

@@ -10,7 +10,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -31,16 +30,9 @@ import com.dhruvathaide.gridly.MainActivity
 import com.dhruvathaide.gridly.widget.data.WidgetDataManager
 import com.dhruvathaide.gridly.data.remote.model.SessionDto
 import com.dhruvathaide.gridly.data.remote.model.RaceControlDto
-import com.dhruvathaide.gridly.widget.worker.WidgetUpdateWorker
 
-class LivePitWallWidgetReceiver : GlanceAppWidgetReceiver() {
+class LivePitWallWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LivePitWallWidget()
-    
-    override fun onEnabled(context: Context) {
-        super.onEnabled(context)
-        WidgetUpdateWorker.enqueue(context)
-        WidgetUpdateWorker.updateNow(context)
-    }
 }
 
 class LivePitWallWidget : GlanceAppWidget() {

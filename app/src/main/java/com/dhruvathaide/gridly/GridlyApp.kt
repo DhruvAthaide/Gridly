@@ -18,6 +18,7 @@ import com.dhruvathaide.gridly.data.news.NewsRepository
 import com.dhruvathaide.gridly.data.openf1.OpenF1Client
 import com.dhruvathaide.gridly.data.openf1.RateLimiter
 import com.dhruvathaide.gridly.data.settings.SettingsStore
+import com.dhruvathaide.gridly.widget.WidgetStore
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,10 @@ class AppGraph(context: Context) {
     val news = NewsRepository(http, store, Instant::now)
     val settings = SettingsStore(context)
     val outlines = TrackOutlines(context.assets)
+    val widgets = WidgetStore(File(context.noBackupFilesDir, "widgets.json"))
+
+    /** Where live timing serves team radio clips. */
+    val liveStaticBase: String = BuildConfig.LIVE_HUB_URL.removeSuffix("/signalrcore") + "/static/"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

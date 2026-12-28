@@ -9,7 +9,6 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -27,16 +26,9 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dhruvathaide.gridly.widget.data.WidgetDataManager
 import com.dhruvathaide.gridly.data.remote.model.ConstructorStandingDto
-import com.dhruvathaide.gridly.widget.worker.WidgetUpdateWorker
 
-class ConstructorBattleWidgetReceiver : GlanceAppWidgetReceiver() {
+class ConstructorBattleWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ConstructorBattleWidget()
-    
-    override fun onEnabled(context: Context) {
-        super.onEnabled(context)
-        WidgetUpdateWorker.enqueue(context)
-        WidgetUpdateWorker.updateNow(context)
-    }
 }
 
 class ConstructorBattleWidget : GlanceAppWidget() {
