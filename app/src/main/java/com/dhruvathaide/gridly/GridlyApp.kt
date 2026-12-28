@@ -9,7 +9,10 @@ import com.dhruvathaide.gridly.data.cache.CacheDatabase
 import com.dhruvathaide.gridly.data.cache.DiskResponseStore
 import com.dhruvathaide.gridly.data.cache.ResponseStore
 import com.dhruvathaide.gridly.data.cache.createCacheDatabase
+import com.dhruvathaide.gridly.data.live.F1LiveTimingClient
+import com.dhruvathaide.gridly.data.live.LiveFeed
 import com.dhruvathaide.gridly.data.net.NetworkMonitor
+import com.dhruvathaide.gridly.data.net.createLiveHttpClient
 import com.dhruvathaide.gridly.data.net.createRestHttpClient
 import com.dhruvathaide.gridly.data.news.NewsRepository
 import com.dhruvathaide.gridly.data.openf1.OpenF1Client
@@ -52,6 +55,11 @@ class AppGraph(context: Context) {
     /** One system callback shared by every screen that watches the connection. */
     val online: Flow<Boolean> =
         NetworkMonitor(context).online.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    /** Built on first use, so starting the app doesn't pay for a second HTTP client. */
+    val live: LiveFeed by lazy {
+        LiveFeed(F1LiveTimingClient(createLiveHttpClient(), BuildConfig.LIVE_HUB_URL), online, Instant::now)
+    }
 }
 
 class GridlyApp : Application() {
