@@ -40,13 +40,15 @@ fun F1Repository.calendarSelection(): Flow<LoadState<Calendar>> =
     calendar().map { state -> state.mapData { Calendar(it, selectSessions(it, Instant.now())) } }
 
 /**
- * Loads something about one session once [pick] has found it in the calendar. Ready(null) means
- * the calendar has no such session.
+ * Loads something about one session once [pick] has found it, and loads it again on every retry and
+ * reconnect even when the session stays the same. Ready(null) means there is no such session.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun <T> Flow<LoadState<Calendar>>.forSession(
-    pick: (Calendar) -> Session?,
-    load: (Session, Calendar) -> Flow<LoadState<T>>
+fun <S, T> Flow<LoadState<S>>.forSession(
+    retries: Flow<Int>,
+    online: Flow<Boolean>,
+    pick: (S) -> Session?,
+    load: (Session, S) -> Flow<LoadState<T>>
 ): Flow<LoadState<ForSession<T>?>> =
     // A calendar refresh that picks the same session must not restart the download.
     distinctUntilChanged { old, new ->
@@ -60,7 +62,8 @@ fun <T> Flow<LoadState<Calendar>>.forSession(
                 if (session == null) {
                     flowOf(LoadState.Ready(null, state.asOf, isRefreshing = false, refreshError = null))
                 } else {
-                    load(session, state.data).map { loaded -> loaded.mapData { ForSession(session, it) } }
+                    reloading(retries, online) { load(session, state.data) }
+                        .map { loaded -> loaded.mapData { ForSession(session, it) } }
                 }
             }
         }

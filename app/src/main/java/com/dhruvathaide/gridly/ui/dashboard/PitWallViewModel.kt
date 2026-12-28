@@ -157,7 +157,7 @@ class PitWallViewModel(application: Application, private val saved: SavedStateHa
         .distinctUntilChanged()
         .flatMapLatest { picked ->
             if (picked == null || picked.second.isEmpty()) flowOf(emptyMap())
-            else gapsOf(picked.first, picked.second)
+            else reloading(retries, graph.online) { gapsOf(picked.first, picked.second) }
         }
         .stateIn(viewModelScope, whileVisible, emptyMap())
 
@@ -194,7 +194,7 @@ class PitWallViewModel(application: Application, private val saved: SavedStateHa
     }
 
     private fun <T> perSession(load: (Session) -> Flow<LoadState<T>>): StateFlow<LoadState<ForSession<T>?>> =
-        calendar.forSession({ it.selection.lastCompleted }) { session, _ -> load(session) }
+        calendar.forSession(retries, graph.online, { it.selection.lastCompleted }) { session, _ -> load(session) }
             .stateIn(viewModelScope, whileVisible, LoadState.Loading)
 
     private fun overviewOf(session: Session): Flow<LoadState<Overview>> {

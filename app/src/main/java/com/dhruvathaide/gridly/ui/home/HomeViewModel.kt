@@ -48,7 +48,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The latest Grand Prix or Sprint with its classification. */
     val lastRace: StateFlow<LoadState<ForSession<List<ResultRow>>?>> = calendar
-        .forSession({ it.selection.lastCompletedRace }) { session, _ -> graph.repository.result(session) }
+        .forSession(retries, graph.online, { it.selection.lastCompletedRace }) { session, _ -> graph.repository.result(session) }
         .stateIn(viewModelScope, whileVisible, LoadState.Loading)
 
     val news: StateFlow<LoadState<NewsDigest>> = reloading(retries, graph.online) {

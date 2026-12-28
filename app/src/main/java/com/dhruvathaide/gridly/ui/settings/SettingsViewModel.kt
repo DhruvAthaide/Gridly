@@ -40,7 +40,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     /** The drivers of the latest race, by team, to choose a favourite and a team colour from. */
     val drivers: StateFlow<LoadState<ForSession<List<Driver>>?>> =
         reloading(retries, graph.online) { graph.repository.calendarSelection() }
-            .forSession({ it.selection.lastCompletedRace }) { session, _ ->
+            .forSession(retries, graph.online, { it.selection.lastCompletedRace }) { session, _ ->
                 graph.repository.drivers(session.key, sessionMaxAge(session, Instant.now())).map { state ->
                     state.mapData { rows ->
                         driversByNumber(rows).values.sortedWith(compareBy<Driver> { it.teamName }.thenBy { it.number })

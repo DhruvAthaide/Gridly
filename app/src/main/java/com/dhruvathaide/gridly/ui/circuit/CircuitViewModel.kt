@@ -73,7 +73,7 @@ class CircuitViewModel(application: Application) : AndroidViewModel(application)
             when (state) {
                 LoadState.Loading -> flowOf(LoadState.Loading)
                 is LoadState.Failed -> flowOf(state)
-                is LoadState.Ready -> historyOf(state.data)
+                is LoadState.Ready -> reloading(retries, graph.online) { historyOf(state.data) }
             }
         }
         .stateIn(viewModelScope, whileVisible, LoadState.Loading)

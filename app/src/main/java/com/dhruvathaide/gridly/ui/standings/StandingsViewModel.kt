@@ -79,14 +79,14 @@ class StandingsViewModel(application: Application, private val saved: SavedState
             .shareIn(viewModelScope, whileVisible, replay = 1)
 
     val tables: StateFlow<LoadState<ForSession<Tables>?>> = calendar
-        .forSession({ it.selection.lastCompletedRace }) { session, schedule -> tablesAfter(session, schedule) }
+        .forSession(retries, graph.online, { it.selection.lastCompletedRace }) { session, schedule -> tablesAfter(session, schedule) }
         .stateIn(viewModelScope, whileVisible, LoadState.Loading)
 
     val driverRace: StateFlow<LoadState<DriverRace?>> = selected.flatMapLatest { number ->
         if (number == null) {
             flowOf(LoadState.Loading)
         } else {
-            calendar.forSession({ it.selection.lastCompletedRace }) { session, _ -> raceOf(session, number) }
+            calendar.forSession(retries, graph.online, { it.selection.lastCompletedRace }) { session, _ -> raceOf(session, number) }
                 .map { state -> state.mapData { it?.data } }
         }
     }.stateIn(viewModelScope, whileVisible, LoadState.Loading)
