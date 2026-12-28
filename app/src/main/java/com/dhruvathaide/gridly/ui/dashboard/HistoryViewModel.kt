@@ -85,7 +85,7 @@ class HistoryViewModel(application: Application, private val saved: SavedStateHa
             try {
                 graph.database.openedSessionDao().upsert(session.toOpened(Instant.now()))
             } catch (e: SQLiteException) {
-                // The session still opens; it just isn't listed as recent.
+                // The session still opens. It just isn't listed as recent.
                 Log.w(TAG, "recent_write_failed session=${session.key}", e)
             }
         }

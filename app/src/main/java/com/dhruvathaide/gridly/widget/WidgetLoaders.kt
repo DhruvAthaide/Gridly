@@ -35,7 +35,7 @@ private val NEWS_MAX_AGE: Duration = Duration.ofMinutes(15)
 /** A refreshed section, or null when there is nothing newer than what the widget already has. */
 data class Loaded<T>(val section: Section<T>?, val isFailed: Boolean)
 
-/** Saved data still counts as a section; a refresh error marks it for another attempt. */
+/** Saved data still counts as a section. A refresh error marks it for another attempt. */
 private fun <T, C> LoadState<T>.toLoaded(card: (T) -> C): Loaded<C> = when (this) {
     LoadState.Loading -> Loaded(null, true)
     is LoadState.Failed -> Loaded(null, true)
@@ -163,7 +163,7 @@ suspend fun loadNews(graph: AppGraph): Loaded<NewsCard> {
     }
     val state: LoadState<NewsDigest> = graph.news.news(sources, NEWS_MAX_AGE).last()
     val digest: NewsDigest = (state as? LoadState.Ready)?.data ?: return Loaded(null, true)
-    // One feed being down is normal; only a refresh that reached none of them needs another attempt.
+    // One feed being down is normal. Only a refresh that reached none of them needs another attempt.
     val isFailed: Boolean = digest.failedSources.size == sources.size
     val calendar: LoadState<Calendar> = graph.repository.calendarSelection().last()
     val latest: Session? = (calendar as? LoadState.Ready)?.data?.let { latestStarted(it.sessions, Instant.now()) }

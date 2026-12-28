@@ -104,7 +104,7 @@ data class SessionSelection(
     val current: Session?,
     /** The latest session whose data OpenF1 has published. */
     val lastCompleted: Session?,
-    /** The last completed Grand Prix or Sprint; standings are taken as of this session. */
+    /** The last completed Grand Prix or Sprint. Standings are taken as of this session. */
     val lastCompletedRace: Session?
 )
 
@@ -125,10 +125,10 @@ fun selectSessions(sessions: List<Session>, now: Instant): SessionSelection {
 fun sessionMaxAge(session: Session, now: Instant): Duration = when {
     session.phase(now) != SessionPhase.FINISHED -> Duration.ofMinutes(1)
     Duration.between(session.end, now) < SETTLE_TIME -> Duration.ofMinutes(5)
-    // Anything stored before the data settled is stale; anything stored later stays fresh.
+    // Anything stored before the data settled is stale. Anything stored later stays fresh.
     else -> Duration.between(session.end.plus(SETTLE_TIME), now)
 }
 
-/** A season's calendar changes now and then while it runs; earlier seasons never do. */
+/** A season's calendar changes now and then while it runs. Earlier seasons never do. */
 fun sessionListMaxAge(year: Int, now: Instant): Duration =
     if (year >= now.atZone(ZoneOffset.UTC).year) Duration.ofHours(6) else Duration.ofDays(30)

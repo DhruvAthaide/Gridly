@@ -65,7 +65,7 @@ private val TABS: List<String> = listOf("Result", "Compare", "Tyres", "Laps", "R
 /** The live screen while a session is on, and otherwise the replay of a finished one. */
 @Composable
 fun PitWallScreen() {
-    // Season and session key of the session picked in History; null follows the latest one.
+    // Season and session key of the session picked in History. Null follows the latest one.
     var chosen: IntArray? by rememberSaveable { mutableStateOf(null) }
     var browsing: Boolean by rememberSaveable { mutableStateOf(false) }
     var tab: Int by rememberSaveable { mutableIntStateOf(0) }
@@ -210,7 +210,7 @@ private fun Header(
 }
 
 /**
- * The loading, failure and empty states every tab shares; [ready] adds the tab's own items once
+ * The loading, failure and empty states every tab shares. [ready] adds the tab's own items once
  * its data for the session is there.
  */
 fun <T> LazyListScope.sessionItems(

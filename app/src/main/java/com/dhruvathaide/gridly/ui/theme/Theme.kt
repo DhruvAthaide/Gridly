@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
-/** The accent saved in settings, as "RRGGBB"; also used for OpenF1 team colours. */
+/** The accent saved in settings, as "RRGGBB". Also used for OpenF1 team colours. */
 fun colorFromHex(hex: String?, ifUnreadable: Color): Color {
     val value: Long = hex?.removePrefix("#")?.takeIf { it.length == 6 }?.toLongOrNull(16) ?: return ifUnreadable
     return Color(0xFF000000 or value)

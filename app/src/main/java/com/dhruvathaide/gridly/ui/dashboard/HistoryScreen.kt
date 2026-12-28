@@ -51,7 +51,7 @@ import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
 import com.dhruvathaide.gridly.ui.theme.contentColorOn
 
-/** Past sessions by season; picking one opens it on the pit wall. */
+/** Past sessions by season. Picking one opens it on the pit wall. */
 @Composable
 fun HistoryScreen(viewing: Int?, onPick: (Session) -> Unit, onBack: () -> Unit) {
     val viewModel: HistoryViewModel = viewModel()

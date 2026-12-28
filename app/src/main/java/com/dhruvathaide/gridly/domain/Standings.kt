@@ -9,7 +9,7 @@ data class DriverStanding(
     val points: Double,
     /** Points scored in the race the table was taken after. */
     val pointsGained: Double,
-    /** Championship places gained in that race; negative when places were lost. */
+    /** Championship places gained in that race. Negative when places were lost. */
     val placesGained: Int,
     val gapToLeader: Double
 )

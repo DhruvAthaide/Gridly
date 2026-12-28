@@ -66,7 +66,7 @@ fun LazyListScope.newsItems(
                     EmptyPanel("No headlines", message, Modifier.fillMaxWidth())
                 }
             }
-            // Titles are unique in a digest; links aren't guaranteed to be.
+            // Titles are unique in a digest. Links aren't guaranteed to be.
             items(news.data.articles, key = { it.title }) { article -> NewsRow(article, onOpen) }
         }
     }

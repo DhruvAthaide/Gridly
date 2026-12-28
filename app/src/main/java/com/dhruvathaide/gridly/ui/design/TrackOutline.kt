@@ -61,7 +61,7 @@ private fun Lap(circuitKey: Int, shape: List<Int>, color: Color, strokeWidth: Dp
     )
 }
 
-/** The points scaled and centred to fill [size] inside [inset]; empty when there is no room. */
+/** The points scaled and centred to fill [size] inside [inset]. Empty when there is no room. */
 private fun fit(shape: List<Int>, size: Size, inset: Float): List<Offset> {
     val xs: List<Int> = shape.filterIndexed { index, _ -> index % 2 == 0 }
     val ys: List<Int> = shape.filterIndexed { index, _ -> index % 2 == 1 }

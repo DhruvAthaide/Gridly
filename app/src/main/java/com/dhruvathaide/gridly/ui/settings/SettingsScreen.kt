@@ -190,10 +190,20 @@ fun SettingsScreen() {
     }
 
     if (editingName) {
-        NameDialog(settings.userName, { viewModel.setUserName(it); editingName = false }) { editingName = false }
+        NameDialog(
+            settings.userName,
+            {
+                viewModel.setUserName(it)
+                editingName = false
+            }
+        ) { editingName = false }
     }
     if (choosingDriver) {
-        DriverChooser(field, settings.favouriteDriver, { viewModel.setFavouriteDriver(it); choosingDriver = false }) {
+        val choose: (Int) -> Unit = {
+            viewModel.setFavouriteDriver(it)
+            choosingDriver = false
+        }
+        DriverChooser(field, settings.favouriteDriver, choose) {
             choosingDriver = false
         }
     }
@@ -202,7 +212,12 @@ fun SettingsScreen() {
             onDismissRequest = { confirmingClear = false },
             title = { Text("Clear saved data?") },
             text = { Text("Races and news will be downloaded again the next time you open them.") },
-            confirmButton = { TextButton(onClick = { viewModel.clearSavedData(); confirmingClear = false }) { Text("CLEAR") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.clearSavedData()
+                    confirmingClear = false
+                }) { Text("CLEAR") }
+            },
             dismissButton = { TextButton(onClick = { confirmingClear = false }) { Text("KEEP") } }
         )
     }

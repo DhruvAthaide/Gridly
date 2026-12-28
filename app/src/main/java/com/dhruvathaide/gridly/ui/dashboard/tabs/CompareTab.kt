@@ -90,7 +90,14 @@ fun compareContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
         val side: Side = if (open == Picker.DRIVER_A || open == Picker.LAP_A) Side.A else Side.B
         val half: Comparison = if (side == Side.A) compare.a else compare.b
         if (open == Picker.DRIVER_A || open == Picker.DRIVER_B) {
-            DriverPicker(compare.drivers, half.driver, { viewModel.compareDriver(side, it); picker = null }) { picker = null }
+            DriverPicker(
+                compare.drivers,
+                half.driver,
+                {
+                    viewModel.compareDriver(side, it)
+                    picker = null
+                }
+            ) { picker = null }
         } else {
             LapPicker(compare.laps.filter { it.driverNumber == half.driver.number }, half.lap, {
                 viewModel.compareLap(side, it)
@@ -150,7 +157,7 @@ private fun SideCard(side: Comparison, onDriver: () -> Unit, onLap: () -> Unit, 
     }
 }
 
-/** Sector times side by side; purple marks the best of the whole session. */
+/** Sector times side by side. Purple marks the best of the whole session. */
 @Composable
 private fun Sectors(data: Compare) {
     val best: List<Double?> = remember(data.laps) { bestSectors(data.laps) }

@@ -106,7 +106,7 @@ fun F1Repository.championshipTables(race: Session, sessions: List<Session>): Flo
             Championship(driverRows, teamRows, driversByNumber(rows))
         }
     }
-    // The table includes drivers who sat out this race; their names come from earlier sessions.
+    // The table includes drivers who sat out this race. Their names come from earlier sessions.
     val seasonStart: Int = sessions.filter { it.year == race.year }.minOfOrNull { it.meetingKey } ?: race.meetingKey
     return championship.flatMapLatest { state ->
         val data: Championship? = state.dataOrNull()

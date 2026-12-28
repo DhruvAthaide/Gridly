@@ -36,7 +36,7 @@ class DiskResponseStore(
         try {
             StoredResponse(File(directory, entry.fileName).readText(), Instant.ofEpochMilli(entry.fetchedAtMs))
         } catch (e: FileNotFoundException) {
-            // The system may delete files; the index entry is then stale.
+            // The system may delete files. The index entry is then stale.
             Log.w(TAG, "cache_file_missing key=$requestKey", e)
             dao.delete(requestKey)
             null
@@ -65,7 +65,7 @@ class DiskResponseStore(
         }
     }
 
-    /** A full disk surfaces from the database as SQLiteException; callers handle IOException. */
+    /** A full disk surfaces from the database as SQLiteException. Callers handle IOException. */
     private suspend fun <T> storage(what: String, block: suspend () -> T): T = withContext(Dispatchers.IO) {
         try {
             block()

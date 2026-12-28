@@ -29,7 +29,7 @@ fun openTableIntent(context: Context, table: Table): Intent = openIntent(
 /** Opens the headline the news widget is showing. */
 fun openHeadlineIntent(context: Context): Intent = openIntent(context, HEADLINE)
 
-// The data URI keeps each target's pending intent separate; extras alone don't.
+// The data URI keeps each target's pending intent separate. Extras alone don't.
 private fun openIntent(context: Context, target: String): Intent =
     Intent(context, MainActivity::class.java)
         .setData(Uri.parse("gridly://open/$target"))

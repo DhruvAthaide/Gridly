@@ -122,7 +122,7 @@ data class WeatherDto(
     @SerialName("wind_direction") val windDirection: Double?
 )
 
-/** Gaps arrive as numbers or as text such as "+1 LAP"; lenient parsing reads both as text. */
+/** Gaps arrive as numbers or as text such as "+1 LAP". Lenient parsing reads both as text. */
 @Serializable
 data class IntervalDto(
     @SerialName("date") val date: String,

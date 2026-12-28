@@ -65,7 +65,7 @@ class CircuitViewModel(application: Application) : AndroidViewModel(application)
 
     val weekend: StateFlow<LoadState<Weekend?>> = shared.stateIn(viewModelScope, whileVisible, LoadState.Loading)
 
-    /** The most recent Grand Prix at the weekend's circuit; Ready(null) when there is none. */
+    /** The most recent Grand Prix at the weekend's circuit, or Ready(null) when there is none. */
     val history: StateFlow<LoadState<CircuitHistory?>> = shared
         .distinctUntilChanged { old, new -> keyOf(old) == keyOf(new) }
         .flatMapLatest { state ->

@@ -44,14 +44,17 @@ class F1RepositoryTest {
 
     private val drivers: String = fixture("2026_race/drivers.json")
 
-    /** Serves [replies] in order, repeating the last one; counts the requests made. */
+    /** Serves [replies] in order, repeating the last one. Counts the requests made. */
     private fun repository(store: ResponseStore, calls: MutableList<String>, vararg replies: Reply): F1Repository {
         val engine = MockEngine { request ->
             calls.add(request.url.toString())
             replies[minOf(calls.size, replies.size) - 1](this)
         }
         var clock = 0L
-        val limiter = RateLimiter(100, 1_000) { clock += 10L; clock }
+        val limiter = RateLimiter(100, 1_000) {
+            clock += 10L
+            clock
+        }
         return F1Repository(OpenF1Client(HttpClient(engine), "https://example.test/v1", limiter), store) {
             Instant.parse("2026-12-28T12:00:00Z")
         }
@@ -119,7 +122,10 @@ class F1RepositoryTest {
             else respond(fixture("sessions_2026.json"), HttpStatusCode.OK)
         }
         var clock = 0L
-        val limiter = RateLimiter(100, 1_000) { clock += 10L; clock }
+        val limiter = RateLimiter(100, 1_000) {
+            clock += 10L
+            clock
+        }
         val repository = F1Repository(OpenF1Client(HttpClient(engine), "https://example.test/v1", limiter), MemoryStore()) {
             Instant.parse("2026-12-28T12:00:00Z")
         }

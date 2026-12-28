@@ -69,7 +69,7 @@ fun parseRss(xml: String, source: String): List<NewsArticle> {
             event = parser.next()
         }
     } catch (e: XmlPullParserException) {
-        // Items before a syntax error are still good; with none, the feed is unreadable.
+        // Items before a syntax error are still good. With none, the feed is unreadable.
         if (articles.isEmpty()) throw IOException("$source did not return a readable feed: ${e.message}", e)
     }
     if (articles.isEmpty()) throw IOException("$source returned no articles")
@@ -110,7 +110,7 @@ private fun plainText(html: String): String =
         .replace(Regex("\\s+"), " ")
         .trim()
 
-/** Returns null for a date the app can't read; the article is still shown, without an age. */
+/** Returns null for a date the app can't read. The article is still shown, without an age. */
 private fun parseRssDate(value: String): Instant? {
     val formats: List<DateTimeFormatter> = listOf(
         DateTimeFormatter.RFC_1123_DATE_TIME,

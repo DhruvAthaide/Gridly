@@ -112,7 +112,7 @@ private fun DriverChips(charts: Charts, onToggle: (Int) -> Unit) {
     }
 }
 
-/** A line per selected driver; the second driver of a team is dashed. */
+/** A line per selected driver. The second driver of a team is dashed. */
 private fun seriesFor(selected: List<Driver>, points: (Driver) -> List<Offset>): List<ChartSeries> =
     selected.mapIndexed { index, driver ->
         ChartSeries(

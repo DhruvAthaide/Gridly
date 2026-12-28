@@ -36,7 +36,7 @@ class WidgetStore(file: File) {
             Log.w(TAG, "snapshot_unreadable", e)
             EMPTY_SNAPSHOT
         } catch (e: SerializationException) {
-            // Written by another version of the app; the next refresh replaces it.
+            // Written by another version of the app. The next refresh replaces it.
             Log.w(TAG, "snapshot_unreadable", e)
             EMPTY_SNAPSHOT
         }

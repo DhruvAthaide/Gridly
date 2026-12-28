@@ -2,7 +2,7 @@ package com.dhruvathaide.gridly.widget
 
 import kotlinx.serialization.Serializable
 
-/** What the widgets draw. The worker fills it in; widgets never touch the network themselves. */
+/** What the widgets draw. The worker fills it in. Widgets never touch the network themselves. */
 @Serializable
 data class WidgetSnapshot(
     val nextRace: Section<NextRaceCard>?,

@@ -52,7 +52,7 @@ private fun resultTime(row: SessionResultDto): String {
     }
 }
 
-/** Qualifying sends one value per segment; the last one set is the one that counts. */
+/** Qualifying sends one value per segment. The last one set is the one that counts. */
 private fun lastValue(element: JsonElement?): JsonPrimitive? = when (element) {
     is JsonArray -> element.filterIsInstance<JsonPrimitive>().lastOrNull { it.contentOrNull != null }
     is JsonPrimitive -> element.takeIf { it.contentOrNull != null }

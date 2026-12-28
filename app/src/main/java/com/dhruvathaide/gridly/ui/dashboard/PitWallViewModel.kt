@@ -116,7 +116,7 @@ private data class Choice(val a: Int?, val b: Int?, val lapA: Int?, val lapB: In
 class PitWallViewModel(
     application: Application,
     private val saved: SavedStateHandle,
-    /** Season and session key of a past session; null follows the latest one. */
+    /** Season and session key of a past session. Null follows the latest one. */
     chosen: IntArray?
 ) : AndroidViewModel(application) {
     private val graph: AppGraph = application.appGraph
@@ -154,7 +154,7 @@ class PitWallViewModel(
 
     val charts: StateFlow<LoadState<ForSession<Charts>?>> = perSession(::chartsOf)
 
-    /** Gap to the leader for each charted driver; only races have these. */
+    /** Gap to the leader for each charted driver. Only races have these. */
     val gaps: StateFlow<Map<Int, LoadState<List<GapPoint>>>> = charts
         .map { state -> state.dataOrNull()?.let { it.session to it.data.selected.map(Driver::number) } }
         .distinctUntilChanged()

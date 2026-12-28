@@ -8,7 +8,7 @@ data class GapLog(val sessionKey: Int, val gaps: Map<Int, Map<Int, Float>>)
 
 val EMPTY_GAP_LOG = GapLog(sessionKey = 0, gaps = emptyMap())
 
-/** This log with the board's gaps added; a board from another session starts a new log. */
+/** This log with the board's gaps added. A board from another session starts a new log. */
 fun GapLog.record(board: LiveBoard): GapLog {
     val kept: Map<Int, Map<Int, Float>> = if (board.sessionKey == sessionKey) gaps else emptyMap()
     if (!board.isRace) return GapLog(board.sessionKey, kept)

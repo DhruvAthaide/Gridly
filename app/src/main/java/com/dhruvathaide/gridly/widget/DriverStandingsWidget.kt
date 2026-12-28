@@ -21,7 +21,7 @@ class DriverStandingsWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = DriverStandingsWidget()
 }
 
-/** From this width at normal text size the surname fits; below it the three-letter code is shown. */
+/** From this width at normal text size the surname fits. Below it the three-letter code is shown. */
 private val SURNAME_WIDTH: Dp = 220.dp
 
 class DriverStandingsWidget : SnapshotWidget() {

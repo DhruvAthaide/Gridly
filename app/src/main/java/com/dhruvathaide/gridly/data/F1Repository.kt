@@ -272,7 +272,7 @@ private fun withMeetingNames(sessions: List<Session>, meetings: List<MeetingDto>
 }
 
 /**
- * Adds another season's sessions. The first season stays usable when the other fails to load; the
+ * Adds another season's sessions. The first season stays usable when the other fails to load. The
  * failure then shows as a refresh error.
  */
 private fun LoadState<List<Session>>.plusSeason(other: LoadState<List<Session>>): LoadState<List<Session>> =

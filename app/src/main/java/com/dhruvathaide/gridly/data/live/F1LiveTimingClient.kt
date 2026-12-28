@@ -35,7 +35,7 @@ private const val IDLE_TIMEOUT_MS = 45_000L
 /** Anonymous connection to F1's live timing hub. Every failure surfaces as an IOException. */
 class F1LiveTimingClient(private val client: HttpClient, private val baseUrl: String) {
 
-    /** Runs until the connection fails; it never completes normally. */
+    /** Runs until the connection fails. It never completes normally. */
     fun stream(topics: List<String>): Flow<HubEvent> = channelFlow {
         networkBoundary("F1 live timing") {
             val token: String = negotiate()

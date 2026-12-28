@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class Settings(
-    /** The name on the profile card; empty until the user sets one. */
+    /** The name on the profile card. Empty until the user sets one. */
     val userName: String,
     val favouriteDriver: Int?,
     val accentHex: String,

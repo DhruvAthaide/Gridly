@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import java.time.Instant
 
-// The feed sends several messages a second; the screen doesn't need each one.
+// The feed sends several messages a second. The screen doesn't need each one.
 private const val SAMPLE_MS = 500L
 
 // How often the timetable is checked, so an open screen turns live on time.

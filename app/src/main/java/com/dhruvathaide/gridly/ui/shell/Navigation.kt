@@ -176,7 +176,10 @@ private fun NavigationItem(
             painter = painterResource(tab.icon),
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+            modifier = Modifier.size(22.dp).graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
         )
         CappedFontScale(maxLabelScale) {
             Text(

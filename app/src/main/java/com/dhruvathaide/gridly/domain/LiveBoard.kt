@@ -54,7 +54,7 @@ data class LiveDriver(
     val isOut: Boolean
 )
 
-/** The session clock as last sent; it counts down from [at] only while [isRunning]. */
+/** The session clock as last sent. It counts down from [at] only while [isRunning]. */
 data class SessionClock(val at: Instant, val remaining: Duration, val isRunning: Boolean) {
     fun remainingAt(now: Instant): Duration =
         if (!isRunning) remaining else (remaining - Duration.between(at, now)).coerceAtLeast(Duration.ZERO)
@@ -144,7 +144,7 @@ private fun liveDrivers(list: JsonElement?): Map<Int, Driver> =
     }.toMap()
 
 private fun liveRows(timing: JsonObject?, app: JsonObject?, drivers: Map<Int, Driver>): List<LiveDriver> {
-    // Qualifying keeps one set of figures per part; this says which part is running.
+    // Qualifying keeps one set of figures per part. This says which part is running.
     val part: Int? = timing?.int("SessionPart")
     val appLines: JsonObject? = app?.get("Lines").asObject()
     return timing?.get("Lines").asObject().orEmpty().mapNotNull { (key, value) ->
@@ -199,7 +199,7 @@ private fun liveStints(element: JsonElement?): List<StintBar> {
     return element.items().mapNotNull { item ->
         val stint: JsonObject = item.asObject() ?: return@mapNotNull null
         val age: Int = stint.int("StartLaps") ?: 0
-        // A tyre fitted moments ago has no laps yet; it still needs to show.
+        // A tyre fitted moments ago has no laps yet. It still needs to show.
         val run: Int = ((stint.int("TotalLaps") ?: 0) - age).coerceAtLeast(1)
         val bar = StintBar(compoundOf(stint.text("Compound")), next, next + run - 1, age)
         next += run
