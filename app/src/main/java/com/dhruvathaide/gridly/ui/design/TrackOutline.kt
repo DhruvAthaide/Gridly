@@ -1,16 +1,15 @@
 package com.dhruvathaide.gridly.ui.design
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -24,42 +23,53 @@ import com.dhruvathaide.gridly.ui.theme.TextPrimary
 
 private const val DRAW_MS = 1_400
 
-/** The circuit's shape, drawn as one lap when it appears. Draws nothing for an unknown circuit. */
+/** The circuit's shape, drawn as one lap when it first appears. Draws nothing for an unknown circuit. */
 @Composable
 fun TrackOutline(circuitKey: Int?, color: Color, strokeWidth: Dp, modifier: Modifier) {
     val context = LocalContext.current
     val points: List<Int>? by produceState<List<Int>?>(initialValue = null, circuitKey) {
         value = circuitKey?.let { context.appGraph.outlines.outline(it) }
     }
-    val drawn = remember(circuitKey) { Animatable(0f) }
-    LaunchedEffect(points) {
-        if (points != null) drawn.animateTo(1f, tween(DRAW_MS, easing = FastOutSlowInEasing))
-    }
+    val shape: List<Int>? = points
+    if (circuitKey == null || shape == null) Box(modifier) else Lap(circuitKey, shape, color, strokeWidth, modifier)
+}
 
-    Canvas(modifier) {
-        val shape: List<Int> = points ?: return@Canvas
-        val xs: List<Int> = shape.filterIndexed { index, _ -> index % 2 == 0 }
-        val ys: List<Int> = shape.filterIndexed { index, _ -> index % 2 == 1 }
-        val inset: Float = strokeWidth.toPx() * 2
-        val width: Int = xs.max().coerceAtLeast(1)
-        val height: Int = ys.max().coerceAtLeast(1)
-        val scale: Float = minOf((size.width - inset * 2) / width, (size.height - inset * 2) / height)
-        if (scale <= 0f) return@Canvas
-        val left: Float = (size.width - width * scale) / 2
-        val top: Float = (size.height - height * scale) / 2
-        fun place(index: Int): Offset = Offset(left + xs[index] * scale, top + ys[index] * scale)
-
-        val lap = Path().apply {
-            moveTo(place(0).x, place(0).y)
-            for (index in 1 until xs.size) lineTo(place(index).x, place(index).y)
-            close()
+/** [shape] alternates x and y. */
+@Composable
+private fun Lap(circuitKey: Int, shape: List<Int>, color: Color, strokeWidth: Dp, modifier: Modifier) {
+    val drawn = rememberEntrance(circuitKey, 0f, tween(DRAW_MS, easing = FastOutSlowInEasing))
+    Box(
+        modifier.drawWithCache {
+            val places: List<Offset> = fit(shape, size, strokeWidth.toPx() * 2)
+            val lap = Path().apply {
+                places.forEachIndexed { index, place ->
+                    if (index == 0) moveTo(place.x, place.y) else lineTo(place.x, place.y)
+                }
+                close()
+            }
+            val measure = PathMeasure().apply { setPath(lap, false) }
+            val stroke = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            onDrawBehind {
+                val start: Offset = places.firstOrNull() ?: return@onDrawBehind
+                val visible = Path()
+                measure.getSegment(0f, measure.length * drawn.value, visible, true)
+                drawPath(lap, color.copy(alpha = 0.18f), style = stroke)
+                drawPath(visible, color, style = stroke)
+                drawCircle(TextPrimary, radius = strokeWidth.toPx() * 1.5f, center = start)
+            }
         }
-        val measure = PathMeasure().apply { setPath(lap, false) }
-        val visible = Path()
-        measure.getSegment(0f, measure.length * drawn.value, visible, true)
-        val stroke = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawPath(lap, color.copy(alpha = 0.18f), style = stroke)
-        drawPath(visible, color, style = stroke)
-        drawCircle(TextPrimary, radius = strokeWidth.toPx() * 1.5f, center = place(0))
-    }
+    )
+}
+
+/** The points scaled and centred to fill [size] inside [inset]; empty when there is no room. */
+private fun fit(shape: List<Int>, size: Size, inset: Float): List<Offset> {
+    val xs: List<Int> = shape.filterIndexed { index, _ -> index % 2 == 0 }
+    val ys: List<Int> = shape.filterIndexed { index, _ -> index % 2 == 1 }
+    val width: Int = xs.max().coerceAtLeast(1)
+    val height: Int = ys.max().coerceAtLeast(1)
+    val scale: Float = minOf((size.width - inset * 2) / width, (size.height - inset * 2) / height)
+    if (scale <= 0f) return emptyList()
+    val left: Float = (size.width - width * scale) / 2
+    val top: Float = (size.height - height * scale) / 2
+    return xs.indices.map { Offset(left + xs[it] * scale, top + ys[it] * scale) }
 }

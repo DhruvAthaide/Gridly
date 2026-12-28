@@ -1,6 +1,5 @@
 package com.dhruvathaide.gridly.ui.design
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,9 +69,8 @@ fun LineChart(
 ) {
     val measurer: TextMeasurer = rememberTextMeasurer()
     val labelStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(color = TextTertiary)
-    val drawn = remember { Animatable(0f) }
+    val drawn = rememberEntrance(Unit, 0f, tween(DRAW_MS, easing = FastOutSlowInEasing))
     var cursor: Float? by remember(scale.left, scale.right) { mutableStateOf(null) }
-    LaunchedEffect(Unit) { drawn.animateTo(1f, tween(DRAW_MS, easing = FastOutSlowInEasing)) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Canvas(

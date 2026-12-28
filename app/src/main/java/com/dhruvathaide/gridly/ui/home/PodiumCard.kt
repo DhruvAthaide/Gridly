@@ -1,6 +1,5 @@
 package com.dhruvathaide.gridly.ui.home
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +25,7 @@ import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.ui.design.CardShape
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.rememberEntrance
 import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.teamColor
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
@@ -76,8 +74,7 @@ private fun PodiumStep(row: ResultRow, modifier: Modifier) {
         2 -> 54.dp
         else -> 42.dp
     }
-    val rise = remember(row.driver.number) { Animatable(0.2f) }
-    LaunchedEffect(row.driver.number) { rise.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 180f)) }
+    val rise = rememberEntrance(row.driver.number, 0.2f, spring(dampingRatio = 0.6f, stiffness = 180f))
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         DriverAvatar(row.driver, if (row.position == 1) 64.dp else 52.dp, Modifier)

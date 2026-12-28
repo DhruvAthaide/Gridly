@@ -1,6 +1,5 @@
 package com.dhruvathaide.gridly.ui.dashboard.tabs
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -44,6 +41,7 @@ import com.dhruvathaide.gridly.ui.dashboard.Tyres
 import com.dhruvathaide.gridly.ui.dashboard.sessionItems
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.rememberEntrance
 import com.dhruvathaide.gridly.ui.theme.HardWhite
 import com.dhruvathaide.gridly.ui.theme.InterGreen
 import com.dhruvathaide.gridly.ui.theme.MediumYellow
@@ -95,8 +93,7 @@ fun CompoundLegend() {
 fun StintRow(row: StrategyRow, totalLaps: Int, isRace: Boolean) {
     val measurer: TextMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall
-    val grown = remember(row.driver.number) { Animatable(0f) }
-    LaunchedEffect(row.driver.number) { grown.animateTo(1f, tween(600)) }
+    val grown = rememberEntrance(row.driver.number, 0f, tween(600))
     val spoken: String = row.driver.shortName + ": " + row.stints.joinToString(", ") {
         "${it.compound.name.lowercase()} laps ${it.startLap} to ${it.endLap}"
     }
