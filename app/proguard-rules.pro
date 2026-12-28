@@ -43,9 +43,6 @@
 -keep class io.ktor.** { *; }
 -dontwarn io.ktor.**
 
-# MPAndroidChart
--keep class com.github.mikephil.charting.** { *; }
-
 # Jetpack Glance
 -keep class androidx.glance.** { *; }
 
