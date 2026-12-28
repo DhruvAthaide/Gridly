@@ -142,7 +142,7 @@ fun SettingsScreen() {
             item(key = "clock-header") { SectionHeader("Session times", Modifier) {} }
             item(key = "clock") {
                 SegmentedTabs(
-                    labels = ClockZone.entries.map { it.label },
+                    labels = ClockZone.entries.map { it.shortLabel },
                     selected = settings.clockZone.ordinal,
                     onSelect = { viewModel.setClockZone(ClockZone.entries[it]) },
                     modifier = Modifier
