@@ -40,7 +40,8 @@ class RateLimiter(
     }
 
     private companion object {
-        const val SECOND_MS: Long = 1_000L
+        // Longer than a second: requests sent a second apart can arrive closer together than that.
+        const val SECOND_MS: Long = 1_100L
         const val MINUTE_MS: Long = 60_000L
     }
 }
