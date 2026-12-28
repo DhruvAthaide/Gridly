@@ -57,6 +57,8 @@ fun teamStandings(rows: List<ChampionshipTeamDto>, drivers: Map<Int, Driver>): L
     }
 }
 
+data class Tables(val drivers: List<DriverStanding>, val teams: List<TeamStanding>)
+
 /** Car numbers in the championship table that the given drivers don't cover. */
 fun missingDrivers(rows: List<ChampionshipDriverDto>, drivers: Map<Int, Driver>): List<Int> =
     rows.map { it.driverNumber }.filter { it !in drivers }.sorted()

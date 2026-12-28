@@ -6,29 +6,23 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.dhruvathaide.gridly.AppGraph
 import com.dhruvathaide.gridly.appGraph
-import com.dhruvathaide.gridly.data.openf1.ChampionshipDriverDto
-import com.dhruvathaide.gridly.data.openf1.ChampionshipTeamDto
 import com.dhruvathaide.gridly.data.openf1.LapDto
 import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.Driver
-import com.dhruvathaide.gridly.domain.DriverStanding
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.ResultRow
 import com.dhruvathaide.gridly.domain.Session
-import com.dhruvathaide.gridly.domain.TeamStanding
+import com.dhruvathaide.gridly.domain.Tables
 import com.dhruvathaide.gridly.domain.combineStates
 import com.dhruvathaide.gridly.domain.dataOrNull
-import com.dhruvathaide.gridly.domain.driverStandings
-import com.dhruvathaide.gridly.domain.driversByNumber
 import com.dhruvathaide.gridly.domain.fastestLap
 import com.dhruvathaide.gridly.domain.mapData
-import com.dhruvathaide.gridly.domain.missingDrivers
 import com.dhruvathaide.gridly.domain.sessionMaxAge
-import com.dhruvathaide.gridly.domain.teamStandings
 import com.dhruvathaide.gridly.ui.common.Calendar
 import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.common.KEEP_ALIVE_MS
 import com.dhruvathaide.gridly.ui.common.calendarSelection
+import com.dhruvathaide.gridly.ui.common.championshipTables
 import com.dhruvathaide.gridly.ui.common.forSession
 import com.dhruvathaide.gridly.ui.common.reloading
 import com.dhruvathaide.gridly.ui.common.result
@@ -46,19 +40,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.Instant
 
-data class Tables(val drivers: List<DriverStanding>, val teams: List<TeamStanding>)
-
 /** What the driver sheet adds to the championship row: the driver's last race. */
 data class DriverRace(val race: Session, val result: ResultRow?, val bestLapSeconds: Double?)
-
-private data class Championship(
-    val drivers: List<ChampionshipDriverDto>,
-    val teams: List<ChampionshipTeamDto>,
-    val details: Map<Int, Driver>
-) {
-    fun tables(extra: Map<Int, Driver>): Tables =
-        Tables(driverStandings(drivers, extra + details), teamStandings(teams, details))
-}
 
 private const val KEY_SELECTED = "selected_driver"
 
@@ -79,7 +62,7 @@ class StandingsViewModel(application: Application, private val saved: SavedState
             .shareIn(viewModelScope, whileVisible, replay = 1)
 
     val tables: StateFlow<LoadState<ForSession<Tables>?>> = calendar
-        .forSession(retries, graph.online, { it.selection.lastCompletedRace }) { session, schedule -> tablesAfter(session, schedule) }
+        .forSession(retries, graph.online, { it.selection.lastCompletedRace }) { session, schedule -> graph.repository.championshipTables(session, schedule.sessions) }
         .stateIn(viewModelScope, whileVisible, LoadState.Loading)
 
     val driverRace: StateFlow<LoadState<DriverRace?>> = selected.flatMapLatest { number ->
@@ -101,35 +84,6 @@ class StandingsViewModel(application: Application, private val saved: SavedState
 
     fun setFavourite(driverNumber: Int) {
         graph.settings.setFavouriteDriver(driverNumber)
-    }
-
-    private fun tablesAfter(session: Session, schedule: Calendar): Flow<LoadState<Tables>> {
-        val maxAge = sessionMaxAge(session, Instant.now())
-        val repository = graph.repository
-        val championship: Flow<LoadState<Championship>> = combine(
-            repository.championshipDrivers(session.key, maxAge),
-            repository.championshipTeams(session.key, maxAge),
-            repository.drivers(session.key, maxAge)
-        ) { drivers, teams, details ->
-            combineStates(combineStates(drivers, teams, ::Pair), details) { (driverRows, teamRows), rows ->
-                Championship(driverRows, teamRows, driversByNumber(rows))
-            }
-        }
-        // The table includes drivers who sat out this race; their names come from earlier sessions.
-        val seasonStart: Int = schedule.sessions.filter { it.year == session.year }
-            .minOfOrNull { it.meetingKey } ?: session.meetingKey
-        return championship.flatMapLatest { state ->
-            val data: Championship? = state.dataOrNull()
-            val missing: List<Int> = data?.let { missingDrivers(it.drivers, it.details) }.orEmpty()
-            if (missing.isEmpty()) {
-                flowOf(state.mapData { it.tables(emptyMap()) })
-            } else {
-                repository.driversSince(seasonStart, missing, maxAge).map { extra ->
-                    val known: Map<Int, Driver> = extra.dataOrNull()?.let(::driversByNumber).orEmpty()
-                    state.mapData { it.tables(known) }
-                }
-            }
-        }
     }
 
     private fun raceOf(session: Session, driverNumber: Int): Flow<LoadState<DriverRace>> {

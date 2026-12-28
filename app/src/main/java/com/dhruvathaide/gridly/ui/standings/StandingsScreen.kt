@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.Tables
 import com.dhruvathaide.gridly.domain.DriverStanding
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.Session
