@@ -4,19 +4,25 @@ import android.content.Context
 import android.content.Intent
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -34,13 +40,18 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.dhruvathaide.gridly.AppGraph
 import com.dhruvathaide.gridly.MainActivity
 import com.dhruvathaide.gridly.R
+import com.dhruvathaide.gridly.appGraph
+import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
+import com.dhruvathaide.gridly.ui.theme.F1Red
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import com.dhruvathaide.gridly.ui.theme.colorFromHex
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,6 +60,9 @@ val WIDGET_PADDING: Dp = 12.dp
 
 fun textStyle(color: Color, size: TextUnit, weight: FontWeight): TextStyle =
     TextStyle(color = ColorProvider(color), fontSize = size, fontWeight = weight)
+
+fun centredStyle(color: Color, size: TextUnit, weight: FontWeight): TextStyle =
+    TextStyle(color = ColorProvider(color), fontSize = size, fontWeight = weight, textAlign = TextAlign.Center)
 
 fun openApp(context: Context): Action = actionStartActivity(Intent(context, MainActivity::class.java))
 
@@ -106,11 +120,7 @@ fun WidgetMessage(message: String, onClick: Action) {
     Box(GlanceModifier.fillMaxSize().clickable(onClick), contentAlignment = Alignment.Center) {
         Text(
             text = message,
-            style = TextStyle(
-                color = ColorProvider(TextSecondary),
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center
-            )
+            style = centredStyle(TextSecondary, 12.sp, FontWeight.Normal)
         )
     }
 }
@@ -122,4 +132,21 @@ fun emptyMessage(snapshot: WidgetSnapshot, kind: WidgetKind): String =
 @Composable
 fun TeamMarker(colour: Color) {
     Box(GlanceModifier.size(width = 3.dp, height = 14.dp).background(ColorProvider(colour))) {}
+}
+
+/** A widget that draws the saved snapshot and redraws whenever it or the settings change. */
+abstract class SnapshotWidget : GlanceAppWidget() {
+    final override val sizeMode: SizeMode = SizeMode.Exact
+
+    final override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val graph: AppGraph = context.appGraph
+        provideContent {
+            val snapshot: WidgetSnapshot by graph.widgets.snapshot.collectAsState()
+            val settings: Settings by graph.settings.settings.collectAsState()
+            Body(snapshot, settings, colorFromHex(settings.accentHex, F1Red))
+        }
+    }
+
+    @Composable
+    protected abstract fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color)
 }

@@ -20,4 +20,8 @@
     <string name="error_unknown">Unknown Error</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="tab_analysis">ANALYSIS</string>
+
+    <string name="widget_loading">Loading…</string>
+    <string name="widget_next_race_label">Next race</string>
+    <string name="widget_next_race_description">Countdown to the next Grand Prix</string>
 </resources>

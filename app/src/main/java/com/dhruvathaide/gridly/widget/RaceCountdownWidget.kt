@@ -1,139 +1,106 @@
 package com.dhruvathaide.gridly.widget
 
 import android.content.Context
+import android.os.SystemClock
+import android.text.format.DateFormat
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.Image
-import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.padding
-import androidx.glance.layout.width
+import androidx.glance.layout.height
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.dhruvathaide.gridly.R
-import android.graphics.Color
-import androidx.glance.appwidget.cornerRadius
-import com.dhruvathaide.gridly.widget.data.WidgetDataManager
-import com.dhruvathaide.gridly.data.remote.model.SessionDto
+import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.formatClock
+import com.dhruvathaide.gridly.domain.formatDay
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import com.dhruvathaide.gridly.ui.theme.TextSecondary
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
-class RaceCountdownWidget : GlanceAppWidget() {
+class RaceCountdownWidgetReceiver : RefreshingWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = RaceCountdownWidget()
+}
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // Fetch data via manager (which hits cache or API)
-        // Ideally the Worker updates the cache, and we just read here.
-        // But `provideGlance` re-composes when `update` is called.
-        val nextRace = WidgetDataManager.getNextRace(context)
-        
-        provideContent {
-            RaceWidgetContent(nextRace)
+/** Below this there's no room for the session that runs before the race. */
+private val ROOM_FOR_NEXT_SESSION = 150.dp
+
+/** Within this the countdown ticks by the second. */
+private val TICKING_WINDOW: Duration = Duration.ofHours(24)
+
+class RaceCountdownWidget : SnapshotWidget() {
+
+    @Composable
+    override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
+        val context: Context = LocalContext.current
+        val section: Section<NextRaceCard>? = snapshot.nextRace
+        WidgetFrame("Next race", section?.asOfMs, accent, openApp(context)) {
+            val grandPrix: RaceSlot? = section?.card?.grandPrix
+            when {
+                section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.NEXT_RACE), openApp(context))
+                grandPrix == null -> WidgetMessage("The next calendar isn't out yet.", openApp(context))
+                else -> Race(grandPrix, section.card.nextSession, accent)
+            }
         }
     }
 
     @Composable
-    private fun RaceWidgetContent(session: SessionDto?) {
+    private fun Race(grandPrix: RaceSlot, nextSession: RaceSlot?, accent: Color) {
+        val context: Context = LocalContext.current
+        val remaining: Duration = Duration.between(Instant.now(), Instant.ofEpochMilli(grandPrix.startMs))
         Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .background(ColorProvider(Color.parseColor("#121212")))
-                .padding(12.dp)
-                .cornerRadius(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically
+            GlanceModifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (session != null) {
-                // Header
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                     Image(
-                        provider = ImageProvider(R.drawable.ic_flag_checkered),
-                        contentDescription = null,
-                        modifier = GlanceModifier.width(16.dp)
-                    )
-                    Spacer(modifier = GlanceModifier.width(8.dp))
-                    Text(
-                        text = "NEXT GRAND PRIX",
-                        style = TextStyle(
-                            color = ColorProvider(Color.parseColor("#AAAAAA")),
-                            fontSize = 10.sp
-                        )
-                    )
-                }
-                
-                Spacer(modifier = GlanceModifier.width(8.dp))
-    
-                Text(
-                    text = "${session.location.uppercase()} ", // Flag logic tricky without assets map
-                    style = TextStyle(
-                        color = ColorProvider(Color.WHITE),
-                        fontSize = 18.sp,
-                        fontWeight = androidx.glance.text.FontWeight.Bold
-                    )
+            Text(grandPrix.title, style = centredStyle(TextPrimary, 15.sp, FontWeight.Bold), maxLines = 2)
+            Text(startLabel(context, grandPrix.startMs), style = textStyle(TextSecondary, 12.sp, FontWeight.Normal))
+            Spacer(GlanceModifier.height(4.dp))
+            when {
+                remaining.isNegative -> Text("Underway", style = textStyle(accent, 24.sp, FontWeight.Bold))
+                remaining < TICKING_WINDOW -> TickingClock(context, remaining, accent)
+                else -> Text(
+                    "${remaining.toDays()}d ${remaining.toHours() % 24}h",
+                    style = textStyle(accent, 26.sp, FontWeight.Bold)
                 )
-                
-                 Text(
-                    text = session.sessionName,
-                    style = TextStyle(
-                        color = ColorProvider(Color.GRAY),
-                        fontSize = 12.sp
-                    )
-                )
-                
-                Spacer(modifier = GlanceModifier.width(12.dp))
-                
-                // Timer Logic
-                val now = Instant.now()
-                val start = try { java.time.OffsetDateTime.parse(session.dateStart).toInstant() } catch(e: Exception) { now }
-                
-                if (start.isAfter(now)) {
-                    val days = ChronoUnit.DAYS.between(now, start)
-                    val hours = ChronoUnit.HOURS.between(now, start) % 24
-                    
-                     Text(
-                        text = "${days}d ${hours}h",
-                        style = TextStyle(
-                            color = ColorProvider(Color.parseColor("#FF1801")),
-                            fontSize = 24.sp,
-                            fontWeight = androidx.glance.text.FontWeight.Bold
-                        )
-                    )
-                     Text(
-                        text = "LIGHTS OUT",
-                        style = TextStyle(
-                            color = ColorProvider(Color.GRAY),
-                            fontSize = 10.sp
-                        )
-                    )
-                } else {
-                     Text(
-                        text = "LIVE / CONCLUDED",
-                        style = TextStyle(
-                            color = ColorProvider(Color.parseColor("#00FF00")),
-                            fontSize = 18.sp,
-                            fontWeight = androidx.glance.text.FontWeight.Bold
-                        )
-                    )
-                }
-               
-            } else {
+            }
+            if (nextSession != null && LocalSize.current.height >= ROOM_FOR_NEXT_SESSION) {
+                Spacer(GlanceModifier.height(6.dp))
                 Text(
-                    text = "NO UPCOMING RACES",
-                    style = TextStyle(color = ColorProvider(Color.GRAY))
+                    "First: ${nextSession.title}\n${startLabel(context, nextSession.startMs)}",
+                    style = centredStyle(TextSecondary, 11.sp, FontWeight.Normal),
+                    maxLines = 2
                 )
             }
         }
+    }
+
+    /** Android's own countdown view, so it ticks without the widget being redrawn. */
+    @Composable
+    private fun TickingClock(context: Context, remaining: Duration, accent: Color) {
+        val views = RemoteViews(context.packageName, R.layout.widget_countdown)
+        views.setChronometerCountDown(R.id.widget_countdown, true)
+        views.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + remaining.toMillis(), null, true)
+        views.setTextColor(R.id.widget_countdown, accent.toArgb())
+        AndroidRemoteViews(views)
+    }
+
+    private fun startLabel(context: Context, startMs: Long): String {
+        val start: Instant = Instant.ofEpochMilli(startMs)
+        val zone: ZoneId = ZoneId.systemDefault()
+        return "${formatDay(start, zone)} · ${formatClock(start, zone, DateFormat.is24HourFormat(context))}"
     }
 }
