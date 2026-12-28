@@ -28,12 +28,12 @@ import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.ui.design.CardShape
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.teamColor
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
-import java.time.ZoneId
 
 /** The top three of a finished Grand Prix or Sprint. */
 @Composable
@@ -47,7 +47,7 @@ fun PodiumCard(session: Session, result: List<ResultRow>, modifier: Modifier) {
                 color = TextPrimary
             )
             Text(
-                text = formatDay(session.start, ZoneId.systemDefault()),
+                text = formatDay(session.start, sessionZone(session.trackOffset)),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextTertiary
             )

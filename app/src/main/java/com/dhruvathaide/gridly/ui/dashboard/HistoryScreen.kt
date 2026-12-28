@@ -44,12 +44,12 @@ import com.dhruvathaide.gridly.ui.design.SectionHeader
 import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
 import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.slantShape
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
 import com.dhruvathaide.gridly.ui.theme.contentColorOn
-import java.time.ZoneId
 
 /** Past sessions by season; picking one opens it on the pit wall. */
 @Composable
@@ -166,5 +166,6 @@ private fun SessionButton(session: Session, current: Boolean, onClick: () -> Uni
     }
 }
 
+@Composable
 private fun dayAndYear(session: Session): String =
-    "${formatDay(session.start, ZoneId.systemDefault())} ${session.year}"
+    "${formatDay(session.start, sessionZone(session.trackOffset))} ${session.year}"

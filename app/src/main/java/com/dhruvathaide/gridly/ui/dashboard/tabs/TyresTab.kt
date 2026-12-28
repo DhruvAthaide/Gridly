@@ -59,7 +59,7 @@ fun tyresContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     // Outside races a stint is a run on track, not the gap between two pit stops.
     val isRace: Boolean = state.dataOrNull()?.session?.awardsPoints == true
     return {
-        sessionItems(state, viewModel::retry) { tyres ->
+        sessionItems(state, viewModel::retry) { _, tyres ->
             if (tyres.rows.isEmpty()) {
                 item(key = "no-tyres") { EmptyPanel("No tyre data", "OpenF1 has no stints for this session.", Modifier.fillMaxWidth()) }
             } else {

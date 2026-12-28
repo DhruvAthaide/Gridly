@@ -20,7 +20,7 @@ val EMPTY_SNAPSHOT = WidgetSnapshot(null, null, null, null, null, emptySet())
 data class Section<T>(val card: T, val asOfMs: Long)
 
 @Serializable
-data class RaceSlot(val title: String, val startMs: Long, val endMs: Long)
+data class RaceSlot(val title: String, val startMs: Long, val endMs: Long, val trackOffsetSeconds: Int)
 
 /** [nextSession] is set only when something else runs before the next Grand Prix. */
 @Serializable

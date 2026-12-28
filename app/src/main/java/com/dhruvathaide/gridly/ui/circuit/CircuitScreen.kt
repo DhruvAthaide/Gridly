@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.Conditions
 import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.LoadState
@@ -59,7 +60,6 @@ import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
 import java.time.Instant
-import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -137,10 +137,10 @@ private fun WeekendContent(weekend: Weekend, history: CircuitHistory?) {
 @Composable
 private fun Schedule(sessions: List<Session>) {
     val now: Instant = rememberNow()
-    val zone: ZoneId = ZoneId.systemDefault()
+    val clockZone: ClockZone = LocalSettings.current.clockZone
     val is24Hour: Boolean = is24HourClock()
     Column(Modifier.fillMaxWidth().cardSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader("Weekend · your time", Modifier) {}
+        SectionHeader("Weekend · ${clockZone.label}", Modifier) {}
         sessions.forEach { session ->
             val phase: SessionPhase = session.phase(now)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -151,7 +151,7 @@ private fun Schedule(sessions: List<Session>) {
                         color = if (phase == SessionPhase.FINISHED) TextTertiary else TextPrimary
                     )
                     Text(
-                        text = "${formatDay(session.start, zone)} · ${formatClock(session.start, zone, is24Hour)}",
+                        text = "${formatDay(session.start, clockZone.zone(session.trackOffset))} · ${formatClock(session.start, clockZone.zone(session.trackOffset), is24Hour)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextTertiary
                     )

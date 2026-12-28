@@ -62,6 +62,7 @@ import com.dhruvathaide.gridly.BuildConfig
 import com.dhruvathaide.gridly.data.news.NEWS_SOURCES
 import com.dhruvathaide.gridly.data.settings.DEFAULT_ACCENT_HEX
 import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.LoadState
@@ -128,6 +129,15 @@ fun SettingsScreen() {
             item(key = "colour") { AccentPicker(field, settings.accentHex, viewModel::setAccent) }
             item(key = "units-header") { SectionHeader("Units", Modifier) {} }
             item(key = "units") { Units(settings, viewModel::setDistanceUnit, viewModel::setTemperatureUnit) }
+            item(key = "clock-header") { SectionHeader("Session times", Modifier) {} }
+            item(key = "clock") {
+                SegmentedTabs(
+                    labels = ClockZone.entries.map { it.label },
+                    selected = settings.clockZone.ordinal,
+                    onSelect = { viewModel.setClockZone(ClockZone.entries[it]) },
+                    modifier = Modifier
+                )
+            }
             item(key = "news-header") { SectionHeader("News sources", Modifier) {} }
             item(key = "news") { Sources(settings.mutedFeeds, viewModel::setFeedMuted) }
             item(key = "data-header") { SectionHeader("Saved data", Modifier) {} }

@@ -100,7 +100,7 @@ fun compareContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     }
 
     return {
-        sessionItems(state, viewModel::retry) { data ->
+        sessionItems(state, viewModel::retry) { _, data ->
             if (data.drivers.isEmpty()) {
                 item(key = "no-laps") { EmptyPanel("No timed laps", "This session has no lap times to compare.", Modifier.fillMaxWidth()) }
             } else {

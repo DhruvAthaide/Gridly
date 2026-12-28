@@ -89,7 +89,7 @@ fun SessionDto.toSession(meetingName: String): Session = Session(
 )
 
 /** OpenF1 writes offsets as "04:00:00" or "-05:00:00". */
-private fun parseOffset(value: String?): ZoneOffset {
+internal fun parseOffset(value: String?): ZoneOffset {
     if (value.isNullOrBlank()) return ZoneOffset.UTC
     val signed: String = if (value.startsWith("-") || value.startsWith("+")) value else "+$value"
     return ZoneOffset.of(signed)

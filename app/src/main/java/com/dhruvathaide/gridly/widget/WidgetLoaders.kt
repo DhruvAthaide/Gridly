@@ -62,7 +62,8 @@ private fun nextRaceCard(sessions: List<Session>, now: Instant): NextRaceCard {
     return NextRaceCard(grandPrix?.toSlot(), next?.toSlot())
 }
 
-private fun Session.toSlot(): RaceSlot = RaceSlot(title, start.toEpochMilli(), end.toEpochMilli())
+private fun Session.toSlot(): RaceSlot =
+    RaceSlot(title, start.toEpochMilli(), end.toEpochMilli(), trackOffset.totalSeconds)
 
 private suspend fun <C> withTables(
     graph: AppGraph,

@@ -51,11 +51,11 @@ import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
 import com.dhruvathaide.gridly.ui.design.StartLightsLoader
+import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.slantShape
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
-import java.time.ZoneId
 
 private val TABS: List<String> = listOf("Result", "Compare", "Tyres", "Laps", "Radio")
 
@@ -189,7 +189,7 @@ private fun Header(
         }
         if (session != null) {
             Text(
-                text = "${session.meetingName} · ${session.name} · ${formatDay(session.start, ZoneId.systemDefault())} ${session.year}",
+                text = "${session.meetingName} · ${session.name} · ${formatDay(session.start, sessionZone(session.trackOffset))} ${session.year}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary
             )
@@ -204,7 +204,7 @@ private fun Header(
 fun <T> LazyListScope.sessionItems(
     state: LoadState<ForSession<T>?>,
     onRetry: () -> Unit,
-    ready: LazyListScope.(T) -> Unit
+    ready: LazyListScope.(Session, T) -> Unit
 ) {
     when (state) {
         LoadState.Loading -> {
@@ -222,7 +222,7 @@ fun <T> LazyListScope.sessionItems(
                     EmptyPanel("No session yet", "The first finished session of the season appears here.", Modifier.fillMaxWidth())
                 }
             } else {
-                ready(data.data)
+                ready(data.session, data.data)
             }
         }
     }

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.dhruvathaide.gridly.AppGraph
 import com.dhruvathaide.gridly.appGraph
 import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.LoadState
@@ -75,6 +76,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun setTemperatureUnit(unit: TemperatureUnit) {
         graph.settings.setTemperatureUnit(unit)
+    }
+
+    fun setClockZone(zone: ClockZone) {
+        graph.settings.setClockZone(zone)
     }
 
     fun setAccent(hex: String) {

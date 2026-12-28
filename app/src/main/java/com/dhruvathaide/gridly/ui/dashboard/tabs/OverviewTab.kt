@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.Conditions
 import com.dhruvathaide.gridly.domain.ControlMessage
 import com.dhruvathaide.gridly.domain.ControlSummary
@@ -62,10 +63,15 @@ import kotlin.math.roundToInt
 fun overviewContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     val state: LoadState<ForSession<Overview>?> by viewModel.overview.collectAsStateWithLifecycle()
     val is24Hour: Boolean = is24HourClock()
-    return { sessionItems(state, viewModel::retry) { overview -> overviewItems(overview, is24Hour) } }
+    val clockZone: ClockZone = LocalSettings.current.clockZone
+    return {
+        sessionItems(state, viewModel::retry) { session, overview ->
+            overviewItems(overview, clockZone.zone(session.trackOffset), is24Hour)
+        }
+    }
 }
 
-private fun LazyListScope.overviewItems(overview: Overview, is24Hour: Boolean) {
+private fun LazyListScope.overviewItems(overview: Overview, zone: ZoneId, is24Hour: Boolean) {
     item(key = "summary") { SessionSummary(overview.summary, overview.conditions) }
     item(key = "classification-header") { SectionHeader("Classification", Modifier) {} }
     if (overview.result.isEmpty()) {
@@ -78,7 +84,7 @@ private fun LazyListScope.overviewItems(overview: Overview, is24Hour: Boolean) {
     if (overview.messages.isEmpty()) {
         item(key = "no-messages") { EmptyPanel("Quiet session", "Race control sent no messages.", Modifier.fillMaxWidth()) }
     }
-    items(overview.messages) { ControlLine(it, is24Hour) }
+    items(overview.messages) { ControlLine(it, zone, is24Hour) }
 }
 
 /** Interruption counts over the session, with the weather underneath. */
@@ -149,7 +155,7 @@ private fun ResultLine(row: ResultRow) {
 }
 
 @Composable
-fun ControlLine(message: ControlMessage, is24Hour: Boolean) {
+fun ControlLine(message: ControlMessage, zone: ZoneId, is24Hour: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).cardSurface(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -158,7 +164,7 @@ fun ControlLine(message: ControlMessage, is24Hour: Boolean) {
         Column(Modifier.weight(1f).padding(top = 8.dp, end = 12.dp, bottom = 8.dp)) {
             val whenText: String = listOfNotNull(
                 message.lap?.let { "Lap $it" },
-                formatClock(message.time, ZoneId.systemDefault(), is24Hour)
+                formatClock(message.time, zone, is24Hour)
             ).joinToString(" · ")
             Text(whenText, style = MaterialTheme.typography.labelSmall, color = TextTertiary)
             Text(message.text, style = MaterialTheme.typography.bodySmall, color = TextPrimary)

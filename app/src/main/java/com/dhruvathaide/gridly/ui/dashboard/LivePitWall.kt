@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dhruvathaide.gridly.data.audio.Playback
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.GapLog
 import com.dhruvathaide.gridly.domain.LiveBoard
 import com.dhruvathaide.gridly.domain.LiveStatus
@@ -58,6 +59,7 @@ import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
 import com.dhruvathaide.gridly.ui.design.CardShape
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.ErrorPanel
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
@@ -73,7 +75,6 @@ import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.contentColorOn
 import java.time.Duration
 import java.time.Instant
-import java.time.ZoneId
 import java.util.Locale
 
 private enum class LiveTab(val label: String) {
@@ -98,6 +99,7 @@ fun LivePitWall(
     val gaps: GapLog by viewModel.gaps.collectAsStateWithLifecycle()
     val playback: Playback? by viewModel.playback.collectAsStateWithLifecycle()
     val is24Hour: Boolean = is24HourClock()
+    val clockZone: ClockZone = LocalSettings.current.clockZone
 
     // Gaps between cars over a distance only mean something in a race.
     val offered: List<LiveTab> = if (board?.isRace == true) LiveTab.entries else LiveTab.entries - LiveTab.GAPS
@@ -124,8 +126,10 @@ fun LivePitWall(
                         LiveTab.TIMING -> liveTimingItems(board, compared) { compared = it }
                         LiveTab.TYRES -> liveTyreItems(board)
                         LiveTab.GAPS -> liveGapItems(board, gaps)
-                        LiveTab.CONTROL -> liveControlItems(board, is24Hour)
-                        LiveTab.RADIO -> liveRadioItems(board, playback, is24Hour, viewModel::toggleRadio)
+                        LiveTab.CONTROL -> liveControlItems(board, clockZone.zone(board.trackOffset), is24Hour)
+                        LiveTab.RADIO -> liveRadioItems(
+                            board, playback, clockZone.zone(board.trackOffset), is24Hour, viewModel::toggleRadio
+                        )
                     }
                 }
             }
@@ -170,12 +174,13 @@ private fun updatedLabel(asOf: Instant, now: Instant): String =
 
 @Composable
 private fun Waiting(expected: Session?, is24Hour: Boolean) {
-    val zone: ZoneId = ZoneId.systemDefault()
+    val clockZone: ClockZone = LocalSettings.current.clockZone
     val message: String = if (expected == null) {
         "Live timing hasn't named a session yet."
     } else {
         "Live timing hasn't switched to the ${expected.title} yet. It is scheduled for " +
-            "${formatClock(expected.start, zone, is24Hour)} on ${formatDay(expected.start, zone)}."
+            "${formatClock(expected.start, clockZone.zone(expected.trackOffset), is24Hour)} " +
+            "${clockZone.label.lowercase()} on ${formatDay(expected.start, clockZone.zone(expected.trackOffset))}."
     }
     EmptyPanel("Waiting for the session", message, Modifier.fillMaxWidth())
 }

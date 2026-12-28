@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dhruvathaide.gridly.R
 import com.dhruvathaide.gridly.data.audio.Playback
 import com.dhruvathaide.gridly.data.audio.PlaybackStatus
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.ui.common.ForSession
@@ -42,6 +43,7 @@ import com.dhruvathaide.gridly.ui.dashboard.RadioMessage
 import com.dhruvathaide.gridly.ui.dashboard.sessionItems
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.TeamStripe
 import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.is24HourClock
@@ -57,11 +59,12 @@ fun radioContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     val state: LoadState<ForSession<List<RadioMessage>>?> by viewModel.radio.collectAsStateWithLifecycle()
     val playback: Playback? by viewModel.playback.collectAsStateWithLifecycle()
     val is24Hour: Boolean = is24HourClock()
+    val clockZone: ClockZone = LocalSettings.current.clockZone
 
     StopRadioWhenHidden(viewModel::stopRadio)
 
     return {
-        sessionItems(state, viewModel::retry) { messages ->
+        sessionItems(state, viewModel::retry) { session, messages ->
             if (messages.isEmpty()) {
                 item(key = "no-radio") { EmptyPanel("Radio silence", "No team radio was published for this session.", Modifier.fillMaxWidth()) }
             }
@@ -69,6 +72,7 @@ fun radioContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
                 RadioRow(
                     message = message,
                     status = playback?.takeIf { it.url == message.url }?.status,
+                    zone = clockZone.zone(session.trackOffset),
                     is24Hour = is24Hour,
                     onToggle = { viewModel.toggleRadio(message.url) }
                 )
@@ -85,7 +89,13 @@ fun StopRadioWhenHidden(onStop: () -> Unit) {
 }
 
 @Composable
-fun RadioRow(message: RadioMessage, status: PlaybackStatus?, is24Hour: Boolean, onToggle: () -> Unit) {
+fun RadioRow(
+    message: RadioMessage,
+    status: PlaybackStatus?,
+    zone: ZoneId,
+    is24Hour: Boolean,
+    onToggle: () -> Unit
+) {
     val action: String = when (status) {
         null, PlaybackStatus.FAILED -> "Play"
         PlaybackStatus.LOADING -> "Cancel"
@@ -120,7 +130,7 @@ fun RadioRow(message: RadioMessage, status: PlaybackStatus?, is24Hour: Boolean, 
             Text(
                 text = listOfNotNull(
                     message.lap?.let { "Lap $it" },
-                    formatClock(message.time, ZoneId.systemDefault(), is24Hour)
+                    formatClock(message.time, zone, is24Hour)
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextTertiary

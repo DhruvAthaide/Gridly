@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.Countdown
 import com.dhruvathaide.gridly.domain.Session
 import com.dhruvathaide.gridly.domain.SessionPhase
@@ -39,6 +40,7 @@ import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.domain.isInLiveWindow
 import com.dhruvathaide.gridly.domain.phase
 import com.dhruvathaide.gridly.ui.design.CardShape
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.TrackOutline
 import com.dhruvathaide.gridly.ui.design.is24HourClock
 import com.dhruvathaide.gridly.ui.design.rememberNow
@@ -60,7 +62,8 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, onOpenLive: () -> 
     LaunchedEffect(session.key, phase) {
         if (phase == SessionPhase.FINISHED) onFinished()
     }
-    val zone: ZoneId = ZoneId.systemDefault()
+    val clockZone: ClockZone = LocalSettings.current.clockZone
+    val zone: ZoneId = clockZone.zone(session.trackOffset)
     val accent = MaterialTheme.colorScheme.primary
 
     Column(
@@ -84,7 +87,7 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, onOpenLive: () -> 
         Text(session.meetingName.uppercase(), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
         Text("${session.name} · ${session.circuitName}", style = MaterialTheme.typography.titleMedium, color = TextSecondary)
         Text(
-            text = "${formatDay(session.start, zone)} · ${formatClock(session.start, zone, is24HourClock())} your time",
+            text = "${formatDay(session.start, zone)} · ${formatClock(session.start, zone, is24HourClock())} ${clockZone.label.lowercase()}",
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary
         )

@@ -65,7 +65,7 @@ fun lapsContent(viewModel: PitWallViewModel): LazyListScope.() -> Unit {
     val shown: Int = chart.coerceAtMost(offered.lastIndex)
 
     return {
-        sessionItems(state, viewModel::retry) { charts ->
+        sessionItems(state, viewModel::retry) { _, charts ->
             if (charts.drivers.isEmpty()) {
                 item(key = "no-laps") { EmptyPanel("No timed laps", "This session has no lap times to chart.", Modifier.fillMaxWidth()) }
             } else {

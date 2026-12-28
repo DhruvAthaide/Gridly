@@ -41,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhruvathaide.gridly.data.settings.Settings
-import com.dhruvathaide.gridly.domain.Tables
 import com.dhruvathaide.gridly.domain.DriverStanding
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.Session
+import com.dhruvathaide.gridly.domain.Tables
 import com.dhruvathaide.gridly.domain.TeamStanding
 import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.domain.formatPoints
@@ -61,15 +61,15 @@ import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
 import com.dhruvathaide.gridly.ui.design.TeamLogo
 import com.dhruvathaide.gridly.ui.design.TeamStripe
-import com.dhruvathaide.gridly.ui.shell.Table
 import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.shell.Table
 import com.dhruvathaide.gridly.ui.theme.NeonGreen
 import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
-import java.time.ZoneId
 
 @Composable
 fun StandingsScreen(requestedTable: Table?, onTableShown: () -> Unit) {
@@ -157,7 +157,7 @@ private fun share(points: Double, leader: Double): Float =
 
 @Composable
 private fun AsOfCaption(session: Session) {
-    val day: String = formatDay(session.start, ZoneId.systemDefault())
+    val day: String = formatDay(session.start, sessionZone(session.trackOffset))
     Text(
         text = "${session.year} season · after the ${session.title}, $day",
         style = MaterialTheme.typography.bodySmall,

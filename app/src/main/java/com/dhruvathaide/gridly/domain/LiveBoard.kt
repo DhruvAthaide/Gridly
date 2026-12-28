@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
 
 /** Where the session is, as the feed itself reports it. */
 enum class LiveStatus(val label: String) {
@@ -66,6 +67,7 @@ data class LiveBoard(
     val meetingName: String,
     val sessionName: String,
     val isRace: Boolean,
+    val trackOffset: ZoneOffset,
     val status: LiveStatus,
     val track: TrackCondition?,
     val lap: Int?,
@@ -95,6 +97,7 @@ fun liveBoard(topics: Map<String, JsonElement>, staticBase: String): LiveBoard? 
         meetingName = info["Meeting"].asObject()?.text("Name").orEmpty(),
         sessionName = info.text("Name"),
         isRace = info.text("Type") == "Race",
+        trackOffset = parseOffset(info.text("GmtOffset")),
         status = liveStatus(topics["SessionStatus"].asObject()?.text("Status").orEmpty()),
         track = trackCondition(topics["TrackStatus"].asObject()?.text("Status").orEmpty()),
         lap = laps?.int("CurrentLap"),

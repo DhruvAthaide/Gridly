@@ -23,6 +23,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import com.dhruvathaide.gridly.R
 import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.ui.shell.Tab
@@ -31,6 +32,7 @@ import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 class RaceCountdownWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = RaceCountdownWidget()
@@ -53,13 +55,13 @@ class RaceCountdownWidget : SnapshotWidget() {
             when {
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.NEXT_RACE), openTab(context, Tab.HOME))
                 grandPrix == null -> WidgetMessage("The next calendar isn't out yet.", openTab(context, Tab.HOME))
-                else -> Race(grandPrix, section.card.nextSession, accent)
+                else -> Race(grandPrix, section.card.nextSession, settings.clockZone, accent)
             }
         }
     }
 
     @Composable
-    private fun Race(grandPrix: RaceSlot, nextSession: RaceSlot?, accent: Color) {
+    private fun Race(grandPrix: RaceSlot, nextSession: RaceSlot?, clockZone: ClockZone, accent: Color) {
         val context: Context = LocalContext.current
         val remaining: Duration = Duration.between(Instant.now(), Instant.ofEpochMilli(grandPrix.startMs))
         Column(
@@ -68,7 +70,7 @@ class RaceCountdownWidget : SnapshotWidget() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(grandPrix.title, style = centredStyle(TextPrimary, 15.sp, FontWeight.Bold), maxLines = 2)
-            Text(startLabel(context, grandPrix.startMs), style = textStyle(TextSecondary, 12.sp, FontWeight.Normal))
+            Text(startLabel(context, grandPrix, clockZone), style = textStyle(TextSecondary, 12.sp, FontWeight.Normal))
             Spacer(GlanceModifier.height(4.dp))
             when {
                 Instant.now().toEpochMilli() > grandPrix.endMs ->
@@ -85,7 +87,7 @@ class RaceCountdownWidget : SnapshotWidget() {
                 // A line each, so a long session name can't push the time out.
                 Text("First: ${nextSession.title}", style = centredStyle(TextSecondary, 11.sp, FontWeight.Normal), maxLines = 1)
                 Text(
-                    startLabel(context, nextSession.startMs),
+                    startLabel(context, nextSession, clockZone),
                     style = centredStyle(TextSecondary, 11.sp, FontWeight.Normal),
                     maxLines = 1
                 )
@@ -103,9 +105,13 @@ class RaceCountdownWidget : SnapshotWidget() {
         AndroidRemoteViews(views)
     }
 
-    private fun startLabel(context: Context, startMs: Long): String {
-        val start: Instant = Instant.ofEpochMilli(startMs)
-        val zone: ZoneId = ZoneId.systemDefault()
-        return "${formatDay(start, zone)} · ${formatClock(start, zone, DateFormat.is24HourFormat(context))}"
+    private fun startLabel(context: Context, slot: RaceSlot, clockZone: ClockZone): String {
+        val start: Instant = Instant.ofEpochMilli(slot.startMs)
+        val zone: ZoneId = clockZone.zone(ZoneOffset.ofTotalSeconds(slot.trackOffsetSeconds))
+        val label: String = "${formatDay(start, zone)} · ${formatClock(start, zone, DateFormat.is24HourFormat(context))}"
+        return when (clockZone) {
+            ClockZone.YOURS -> label
+            ClockZone.TRACK -> "$label track"
+        }
     }
 }

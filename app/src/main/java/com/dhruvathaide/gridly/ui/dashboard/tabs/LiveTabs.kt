@@ -34,6 +34,7 @@ import com.dhruvathaide.gridly.ui.design.cardSurface
 import com.dhruvathaide.gridly.ui.design.teamColor
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -56,16 +57,22 @@ fun LazyListScope.liveTyreItems(board: LiveBoard) {
     }
 }
 
-fun LazyListScope.liveControlItems(board: LiveBoard, is24Hour: Boolean) {
+fun LazyListScope.liveControlItems(board: LiveBoard, zone: ZoneId, is24Hour: Boolean) {
     item(key = "summary") { SessionSummary(board.summary, board.conditions) }
     item(key = "control-header") { SectionHeader("Race control", Modifier) {} }
     if (board.messages.isEmpty()) {
         item(key = "no-messages") { EmptyPanel("Quiet session", "Race control has sent no messages.", Modifier.fillMaxWidth()) }
     }
-    items(board.messages) { ControlLine(it, is24Hour) }
+    items(board.messages) { ControlLine(it, zone, is24Hour) }
 }
 
-fun LazyListScope.liveRadioItems(board: LiveBoard, playback: Playback?, is24Hour: Boolean, onToggle: (String) -> Unit) {
+fun LazyListScope.liveRadioItems(
+    board: LiveBoard,
+    playback: Playback?,
+    zone: ZoneId,
+    is24Hour: Boolean,
+    onToggle: (String) -> Unit
+) {
     if (board.radio.isEmpty()) {
         item(key = "no-radio") { EmptyPanel("Radio silence", "No team radio has been released yet.", Modifier.fillMaxWidth()) }
         return
@@ -74,6 +81,7 @@ fun LazyListScope.liveRadioItems(board: LiveBoard, playback: Playback?, is24Hour
         RadioRow(
             message = RadioMessage(clip.driver, clip.time, lap = null, url = clip.url),
             status = playback?.takeIf { it.url == clip.url }?.status,
+            zone = zone,
             is24Hour = is24Hour,
             onToggle = { onToggle(clip.url) }
         )
