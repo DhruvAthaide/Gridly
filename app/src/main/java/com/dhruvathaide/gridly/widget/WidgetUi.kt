@@ -48,6 +48,7 @@ import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.ui.theme.F1Red
+import com.dhruvathaide.gridly.ui.theme.SurfaceHighlight
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
@@ -129,9 +130,21 @@ fun WidgetMessage(message: String, onClick: Action) {
 fun emptyMessage(snapshot: WidgetSnapshot, kind: WidgetKind): String =
     if (kind in snapshot.failed) "Couldn't load. Gridly will try again." else "Loading…"
 
+/** A line of a running order or table: position, team colour, driver and a figure. */
 @Composable
-fun TeamMarker(colour: Color) {
-    Box(GlanceModifier.size(width = 3.dp, height = 14.dp).background(ColorProvider(colour))) {}
+fun ListRow(position: String, colour: Color, name: String, trailing: String, isFavourite: Boolean, onClick: Action) {
+    val highlight: Color = if (isFavourite) SurfaceHighlight else Color.Transparent
+    Row(
+        GlanceModifier.fillMaxWidth().background(ColorProvider(highlight)).cornerRadius(6.dp)
+            .padding(vertical = 4.dp, horizontal = 2.dp).clickable(onClick),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(position, style = textStyle(TextSecondary, 12.sp, FontWeight.Bold), modifier = GlanceModifier.width(22.dp))
+        Box(GlanceModifier.size(width = 3.dp, height = 14.dp).background(ColorProvider(colour))) {}
+        Spacer(GlanceModifier.width(8.dp))
+        Text(name, style = textStyle(TextPrimary, 13.sp, FontWeight.Bold), maxLines = 1, modifier = GlanceModifier.defaultWeight())
+        Text(trailing, style = textStyle(TextPrimary, 12.sp, FontWeight.Medium), maxLines = 1)
+    }
 }
 
 /** A widget that draws the saved snapshot and redraws whenever it or the settings change. */

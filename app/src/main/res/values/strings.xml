@@ -28,4 +28,6 @@
     <string name="widget_teams_description">Teams\' points after the last race</string>
     <string name="widget_drivers_label">Drivers\' championship</string>
     <string name="widget_drivers_description">The drivers\' standings, with your favourite picked out</string>
+    <string name="widget_pit_wall_label">Pit wall</string>
+    <string name="widget_pit_wall_description">The running order during a session, otherwise the latest result</string>
 </resources>
