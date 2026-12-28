@@ -21,7 +21,7 @@ class DriverStandingsWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = DriverStandingsWidget()
 }
 
-/** From this width the surname fits; below it the three-letter code is shown. */
+/** From this width at normal text size the surname fits; below it the three-letter code is shown. */
 private val SURNAME_WIDTH: Dp = 220.dp
 
 class DriverStandingsWidget : SnapshotWidget() {
@@ -37,7 +37,8 @@ class DriverStandingsWidget : SnapshotWidget() {
                 rows.isEmpty() -> WidgetMessage(noTableMessage(section.card.afterRace), openTable(context, Table.DRIVERS))
                 else -> LazyColumn(GlanceModifier.fillMaxSize()) {
                     items(rows, itemId = { it.number.toLong() }) { row ->
-                        val name: String = if (LocalSize.current.width >= SURNAME_WIDTH) row.name else row.code
+                        val isWide: Boolean = LocalSize.current.width >= scaledForText(SURNAME_WIDTH, context)
+                        val name: String = if (isWide) row.name else row.code
                         ListRow(
                             position = "${row.position}",
                             colour = teamColor(row.colour),

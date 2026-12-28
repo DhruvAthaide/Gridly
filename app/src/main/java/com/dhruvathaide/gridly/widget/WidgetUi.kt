@@ -14,6 +14,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -61,6 +62,9 @@ import java.time.ZoneId
 
 val WIDGET_PADDING: Dp = 12.dp
 
+// Below this width at normal text size, the header has no room for both the title and a time.
+private val FULL_HEADER_WIDTH: Dp = 200.dp
+
 fun textStyle(color: Color, size: TextUnit, weight: FontWeight): TextStyle =
     TextStyle(color = ColorProvider(color), fontSize = size, fontWeight = weight)
 
@@ -71,14 +75,20 @@ fun openTab(context: Context, tab: Tab): Action = actionStartActivity(openTabInt
 
 fun openTable(context: Context, table: Table): Action = actionStartActivity(openTableIntent(context, table))
 
-/** "14:05" for today, otherwise the day, so an old figure can't pass for a fresh one. */
-private fun asOfLabel(context: Context, asOfMs: Long): String {
+/** A layout threshold grown by the user's text size, since bigger text needs more room. */
+fun scaledForText(size: Dp, context: Context): Dp = size * context.resources.configuration.fontScale
+
+/**
+ * The refresh control with the age of the figures: the time for today, otherwise the day, so an old
+ * figure can't pass for a fresh one. A narrow header drops today's time to keep the title readable.
+ */
+private fun refreshLabel(context: Context, asOfMs: Long, isNarrow: Boolean): String {
     val instant: Instant = Instant.ofEpochMilli(asOfMs)
     val zone: ZoneId = ZoneId.systemDefault()
-    return if (instant.atZone(zone).toLocalDate() == LocalDate.now(zone)) {
-        formatClock(instant, zone, DateFormat.is24HourFormat(context))
-    } else {
-        formatDay(instant, zone)
+    return when {
+        instant.atZone(zone).toLocalDate() != LocalDate.now(zone) -> "↻ ${formatDay(instant, zone)}"
+        isNarrow -> "↻"
+        else -> "↻ ${formatClock(instant, zone, DateFormat.is24HourFormat(context))}"
     }
 }
 
@@ -89,6 +99,7 @@ private fun asOfLabel(context: Context, asOfMs: Long): String {
 @Composable
 fun WidgetFrame(title: String, asOfMs: Long?, accent: Color, onOpen: Action, content: @Composable () -> Unit) {
     val context: Context = LocalContext.current
+    val isNarrow: Boolean = LocalSize.current.width < scaledForText(FULL_HEADER_WIDTH, context)
     Column(
         GlanceModifier
             .fillMaxSize()
@@ -107,7 +118,7 @@ fun WidgetFrame(title: String, asOfMs: Long?, accent: Color, onOpen: Action, con
                 modifier = GlanceModifier.defaultWeight()
             )
             Text(
-                text = if (asOfMs == null) "Refresh" else "↻ ${asOfLabel(context, asOfMs)}",
+                text = if (asOfMs == null) "↻" else refreshLabel(context, asOfMs, isNarrow),
                 style = textStyle(TextTertiary, 11.sp, FontWeight.Medium),
                 maxLines = 1,
                 modifier = GlanceModifier.padding(start = 8.dp, top = 2.dp, bottom = 2.dp)
@@ -146,8 +157,19 @@ fun ListRow(position: String, colour: Color, name: String, trailing: String, isF
         Text(position, style = textStyle(TextSecondary, 12.sp, FontWeight.Bold), modifier = GlanceModifier.width(22.dp))
         Box(GlanceModifier.size(width = 3.dp, height = 14.dp).background(ColorProvider(colour))) {}
         Spacer(GlanceModifier.width(8.dp))
-        Text(name, style = textStyle(TextPrimary, 13.sp, FontWeight.Bold), maxLines = 1, modifier = GlanceModifier.defaultWeight())
-        Text(trailing, style = textStyle(TextPrimary, 12.sp, FontWeight.Medium), maxLines = 1)
+        Text(name, style = textStyle(TextPrimary, 13.sp, FontWeight.Bold), maxLines = 1)
+        // The figure takes what's left, so a long race time is cut before the driver is.
+        Text(
+            text = trailing,
+            style = TextStyle(
+                color = ColorProvider(TextPrimary),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.End
+            ),
+            maxLines = 1,
+            modifier = GlanceModifier.defaultWeight().padding(start = 4.dp)
+        )
     }
 }
 

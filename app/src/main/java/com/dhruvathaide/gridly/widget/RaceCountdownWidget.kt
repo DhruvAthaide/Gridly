@@ -36,8 +36,8 @@ class RaceCountdownWidgetReceiver : RefreshingWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = RaceCountdownWidget()
 }
 
-/** Below this there's no room for the session that runs before the race. */
-private val ROOM_FOR_NEXT_SESSION = 150.dp
+/** Below this height at normal text size there's no room for the session that runs before the race. */
+private val ROOM_FOR_NEXT_SESSION = 170.dp
 
 /** Within this the countdown ticks by the second. */
 private val TICKING_WINDOW: Duration = Duration.ofHours(24)
@@ -80,7 +80,7 @@ class RaceCountdownWidget : SnapshotWidget() {
                     style = textStyle(accent, 26.sp, FontWeight.Bold)
                 )
             }
-            if (nextSession != null && LocalSize.current.height >= ROOM_FOR_NEXT_SESSION) {
+            if (nextSession != null && LocalSize.current.height >= scaledForText(ROOM_FOR_NEXT_SESSION, context)) {
                 Spacer(GlanceModifier.height(6.dp))
                 Text(
                     "First: ${nextSession.title}\n${startLabel(context, nextSession.startMs)}",

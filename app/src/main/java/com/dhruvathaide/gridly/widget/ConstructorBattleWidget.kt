@@ -47,7 +47,7 @@ class ConstructorBattleWidget : SnapshotWidget() {
     override fun Body(snapshot: WidgetSnapshot, settings: Settings, accent: Color) {
         val context: Context = LocalContext.current
         val section: Section<TeamsCard>? = snapshot.teams
-        WidgetFrame("Constructors", section?.asOfMs, accent, openTable(context, Table.TEAMS)) {
+        WidgetFrame("Teams", section?.asOfMs, accent, openTable(context, Table.TEAMS)) {
             val rows: List<TeamLine> = section?.card?.rows.orEmpty()
             when {
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.TEAMS), openTable(context, Table.TEAMS))
@@ -77,7 +77,11 @@ class ConstructorBattleWidget : SnapshotWidget() {
                             maxLines = 1,
                             modifier = GlanceModifier.defaultWeight()
                         )
-                        Text(formatPoints(row.points), style = textStyle(TextPrimary, 12.sp, FontWeight.Medium))
+                        Text(
+                            formatPoints(row.points),
+                            style = textStyle(TextPrimary, 12.sp, FontWeight.Medium),
+                            modifier = GlanceModifier.padding(start = 6.dp)
+                        )
                     }
                     PointsBar(if (leader > 0) (row.points / leader).toFloat() else 0f, barSpace, teamColor(row.colour))
                 }
