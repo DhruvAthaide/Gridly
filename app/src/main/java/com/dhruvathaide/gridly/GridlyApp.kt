@@ -3,6 +3,7 @@ package com.dhruvathaide.gridly
 import android.app.Application
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.work.ExistingWorkPolicy
 import com.dhruvathaide.gridly.data.F1Repository
 import com.dhruvathaide.gridly.data.assets.TrackOutlines
 import com.dhruvathaide.gridly.data.cache.CacheDatabase
@@ -19,12 +20,18 @@ import com.dhruvathaide.gridly.data.openf1.OpenF1Client
 import com.dhruvathaide.gridly.data.openf1.RateLimiter
 import com.dhruvathaide.gridly.data.settings.SettingsStore
 import com.dhruvathaide.gridly.widget.WidgetStore
+import com.dhruvathaide.gridly.widget.worker.WidgetUpdateWorker
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import java.io.File
 import java.time.Instant
@@ -65,6 +72,16 @@ class AppGraph(context: Context) {
     /** One system callback shared by every screen that watches the connection. */
     val online: Flow<Boolean> =
         NetworkMonitor(context).online.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    init {
+        // Widgets only redraw by themselves while Glance is composing them.
+        settings.settings
+            .map { it.copy(userName = "") } // no widget shows the name
+            .distinctUntilChanged()
+            .drop(1)
+            .onEach { WidgetUpdateWorker.refreshNow(context, ExistingWorkPolicy.REPLACE) }
+            .launchIn(scope)
+    }
 
     /** Built on first use, so starting the app doesn't pay for a second HTTP client. */
     val live: LiveFeed by lazy {
