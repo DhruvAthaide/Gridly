@@ -128,7 +128,7 @@ private fun TimingRow(row: LiveDriver, isCompared: Boolean, onToggle: () -> Unit
         Column(Modifier.weight(1.1f), horizontalAlignment = Alignment.End) {
             FitText(row.gap.ifEmpty { if (row.position == 1) "Leader" else NOTHING }, MaterialTheme.typography.bodyMedium, TextPrimary, TextAlign.End, 1, Modifier)
             if (row.interval.isNotEmpty()) {
-                FitText("Int ${row.interval}", MaterialTheme.typography.labelSmall, TextTertiary, TextAlign.End, 1, Modifier)
+                FitText("Int ${row.interval}", MaterialTheme.typography.labelSmall, TextTertiary, TextAlign.End, 2, Modifier)
             }
         }
         Column(Modifier.weight(1.3f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
