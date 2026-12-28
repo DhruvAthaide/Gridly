@@ -54,8 +54,17 @@ interface CacheDao {
     @Query("SELECT COALESCE(SUM(byteCount), 0) FROM cached_response")
     suspend fun totalBytes(): Long
 
-    @Query("SELECT * FROM cached_response ORDER BY fetchedAtMs ASC LIMIT :limit")
-    suspend fun oldest(limit: Int): List<CachedResponseEntity>
+    /**
+     * Session data, least recently opened or downloaded first. Season calendars are never listed:
+     * without them a cached session can't be reached offline.
+     */
+    @Query(
+        "SELECT cached_response.* FROM cached_response " +
+            "LEFT JOIN opened_session ON opened_session.sessionKey = cached_response.sessionKey " +
+            "WHERE cached_response.requestKey NOT LIKE 'sessions?%' " +
+            "ORDER BY COALESCE(opened_session.lastOpenedAtMs, cached_response.fetchedAtMs) ASC LIMIT :limit"
+    )
+    suspend fun evictable(limit: Int): List<CachedResponseEntity>
 
     @Query("DELETE FROM cached_response")
     suspend fun deleteAll()

@@ -76,7 +76,7 @@ class DiskResponseStore(
 
     private suspend fun evictOldest() {
         while (dao.totalBytes() > maxBytes) {
-            val victims: List<CachedResponseEntity> = dao.oldest(EVICTION_BATCH)
+            val victims: List<CachedResponseEntity> = dao.evictable(EVICTION_BATCH)
             if (victims.isEmpty()) return
             victims.forEach {
                 File(directory, it.fileName).delete()
