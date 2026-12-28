@@ -31,6 +31,7 @@ import com.dhruvathaide.gridly.domain.ControlSummary
 import com.dhruvathaide.gridly.domain.FlagKind
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.ResultRow
+import com.dhruvathaide.gridly.domain.TemperatureUnit
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatPoints
 import com.dhruvathaide.gridly.ui.common.ForSession
@@ -39,6 +40,7 @@ import com.dhruvathaide.gridly.ui.dashboard.PitWallViewModel
 import com.dhruvathaide.gridly.ui.dashboard.sessionItems
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SectionHeader
 import com.dhruvathaide.gridly.ui.design.StatTile
 import com.dhruvathaide.gridly.ui.design.TeamStripe
@@ -94,9 +96,10 @@ fun SessionSummary(summary: ControlSummary, conditions: Conditions?) {
 
 @Composable
 private fun ConditionsLine(conditions: Conditions) {
+    val unit: TemperatureUnit = LocalSettings.current.temperatureUnit
     val parts: List<String> = listOfNotNull(
-        conditions.airCelsius?.let { "Air ${it.roundToInt()} °C" },
-        conditions.trackCelsius?.let { "Track ${it.roundToInt()} °C" },
+        conditions.airCelsius?.let { "Air ${unit.format(it)}" },
+        conditions.trackCelsius?.let { "Track ${unit.format(it)}" },
         conditions.humidityPercent?.let { "Humidity ${it.roundToInt()}%" },
         if (conditions.rained) "Rain" else "Dry"
     )

@@ -3,6 +3,8 @@ package com.dhruvathaide.gridly.data.settings
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.dhruvathaide.gridly.domain.DistanceUnit
+import com.dhruvathaide.gridly.domain.TemperatureUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +16,9 @@ data class Settings(
     val favouriteDriver: Int?,
     val accentHex: String,
     /** Names of news sources the user switched off. Storing what is off keeps new sources on. */
-    val mutedFeeds: Set<String>
+    val mutedFeeds: Set<String>,
+    val distanceUnit: DistanceUnit,
+    val temperatureUnit: TemperatureUnit
 )
 
 private const val PREFS_NAME = "gridly_settings"
@@ -22,6 +26,8 @@ private const val KEY_DRIVER = "favourite_driver_number"
 private const val KEY_ACCENT = "accent_hex"
 private const val KEY_MUTED_FEEDS = "muted_feeds"
 private const val KEY_USER_NAME = "user_name"
+private const val KEY_DISTANCE_UNIT = "distance_unit"
+private const val KEY_TEMPERATURE_UNIT = "temperature_unit"
 
 // Where versions before 1.1 kept the profile name and team colour.
 private const val OLD_PREFS_NAME = "gridly_prefs"
@@ -65,6 +71,16 @@ class SettingsStore(context: Context) {
         state.update { it.copy(mutedFeeds = updated) }
     }
 
+    fun setDistanceUnit(unit: DistanceUnit) {
+        prefs.edit { putString(KEY_DISTANCE_UNIT, unit.name) }
+        state.update { it.copy(distanceUnit = unit) }
+    }
+
+    fun setTemperatureUnit(unit: TemperatureUnit) {
+        prefs.edit { putString(KEY_TEMPERATURE_UNIT, unit.name) }
+        state.update { it.copy(temperatureUnit = unit) }
+    }
+
     /** Copies the profile name and a chosen team colour once. The old favourite was a surname and is dropped. */
     private fun adoptOldSettings(old: SharedPreferences) {
         val name: String? = old.getString(OLD_KEY_NAME, null)?.takeIf { it != OLD_DEFAULT_NAME }
@@ -79,6 +95,9 @@ class SettingsStore(context: Context) {
         userName = prefs.getString(KEY_USER_NAME, null).orEmpty(),
         favouriteDriver = if (prefs.contains(KEY_DRIVER)) prefs.getInt(KEY_DRIVER, 0) else null,
         accentHex = prefs.getString(KEY_ACCENT, null) ?: DEFAULT_ACCENT_HEX,
-        mutedFeeds = prefs.getStringSet(KEY_MUTED_FEEDS, null)?.toSet() ?: emptySet()
+        mutedFeeds = prefs.getStringSet(KEY_MUTED_FEEDS, null)?.toSet() ?: emptySet(),
+        distanceUnit = prefs.getString(KEY_DISTANCE_UNIT, null)?.let(DistanceUnit::valueOf) ?: DistanceUnit.KILOMETRES,
+        temperatureUnit = prefs.getString(KEY_TEMPERATURE_UNIT, null)?.let(TemperatureUnit::valueOf)
+            ?: TemperatureUnit.CELSIUS
     )
 }

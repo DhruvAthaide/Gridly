@@ -8,8 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.dhruvathaide.gridly.AppGraph
 import com.dhruvathaide.gridly.appGraph
 import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.LoadState
+import com.dhruvathaide.gridly.domain.TemperatureUnit
 import com.dhruvathaide.gridly.domain.driversByNumber
 import com.dhruvathaide.gridly.domain.mapData
 import com.dhruvathaide.gridly.domain.sessionMaxAge
@@ -65,6 +67,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun setFavouriteDriver(driverNumber: Int) {
         graph.settings.setFavouriteDriver(driverNumber)
+    }
+
+    fun setDistanceUnit(unit: DistanceUnit) {
+        graph.settings.setDistanceUnit(unit)
+    }
+
+    fun setTemperatureUnit(unit: TemperatureUnit) {
+        graph.settings.setTemperatureUnit(unit)
     }
 
     fun setAccent(hex: String) {

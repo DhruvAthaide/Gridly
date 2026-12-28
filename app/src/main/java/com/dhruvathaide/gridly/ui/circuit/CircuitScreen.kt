@@ -27,10 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhruvathaide.gridly.domain.Conditions
+import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.ResultRow
 import com.dhruvathaide.gridly.domain.Session
 import com.dhruvathaide.gridly.domain.SessionPhase
+import com.dhruvathaide.gridly.domain.TemperatureUnit
 import com.dhruvathaide.gridly.domain.circuitLengthKm
 import com.dhruvathaide.gridly.domain.formatClock
 import com.dhruvathaide.gridly.domain.formatDay
@@ -40,6 +42,7 @@ import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.LoadContent
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SectionHeader
 import com.dhruvathaide.gridly.ui.design.Skeleton
@@ -120,10 +123,12 @@ private fun WeekendContent(weekend: Weekend, history: CircuitHistory?) {
             modifier = Modifier.fillMaxWidth().cardSurface().height(240.dp).padding(12.dp)
         )
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(length?.let { String.format(Locale.US, "%.3f", it) } ?: "—", "Lap km", Modifier.weight(1f))
+            val unit: DistanceUnit = LocalSettings.current.distanceUnit
+            val lap: Double? = length?.let(unit::fromKilometres)
+            StatTile(lap?.let { String.format(Locale.US, "%.3f", it) } ?: "—", "Lap ${unit.lengthLabel}", Modifier.weight(1f))
             StatTile(history?.laps?.toString() ?: "—", "Race laps", Modifier.weight(1f))
-            val distance: Double? = history?.laps?.let { laps -> length?.times(laps) }
-            StatTile(distance?.roundToInt()?.toString() ?: "—", "Race km", Modifier.weight(1f))
+            val distance: Double? = history?.laps?.let { laps -> lap?.times(laps) }
+            StatTile(distance?.roundToInt()?.toString() ?: "—", "Race ${unit.lengthLabel}", Modifier.weight(1f))
         }
         Schedule(weekend.sessions)
     }
@@ -180,8 +185,9 @@ private fun LastRaceHere(past: CircuitHistory) {
         }
         val conditions: Conditions? = past.conditions
         if (conditions != null) {
-            conditions.airCelsius?.let { Fact("Air", "${it.roundToInt()} °C") }
-            conditions.trackCelsius?.let { Fact("Track", "${it.roundToInt()} °C") }
+            val unit: TemperatureUnit = LocalSettings.current.temperatureUnit
+            conditions.airCelsius?.let { Fact("Air", unit.format(it)) }
+            conditions.trackCelsius?.let { Fact("Track", unit.format(it)) }
             conditions.humidityPercent?.let { Fact("Humidity", "${it.roundToInt()}%") }
             Fact("Rain", if (conditions.rained) "Yes" else "No")
         }

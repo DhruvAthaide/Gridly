@@ -5,13 +5,13 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -54,22 +56,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhruvathaide.gridly.BuildConfig
 import com.dhruvathaide.gridly.data.news.NEWS_SOURCES
 import com.dhruvathaide.gridly.data.settings.DEFAULT_ACCENT_HEX
 import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.LoadState
+import com.dhruvathaide.gridly.domain.TemperatureUnit
 import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
 import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.LoadContent
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SectionHeader
+import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.Skeleton
 import com.dhruvathaide.gridly.ui.design.TeamLogo
 import com.dhruvathaide.gridly.ui.design.TeamStripe
@@ -123,6 +126,8 @@ fun SettingsScreen() {
             }
             item(key = "colour-header") { SectionHeader("Team colour", Modifier) {} }
             item(key = "colour") { AccentPicker(field, settings.accentHex, viewModel::setAccent) }
+            item(key = "units-header") { SectionHeader("Units", Modifier) {} }
+            item(key = "units") { Units(settings, viewModel::setDistanceUnit, viewModel::setTemperatureUnit) }
             item(key = "news-header") { SectionHeader("News sources", Modifier) {} }
             item(key = "news") { Sources(settings.mutedFeeds, viewModel::setFeedMuted) }
             item(key = "data-header") { SectionHeader("Saved data", Modifier) {} }
@@ -272,6 +277,28 @@ private fun AccentSwatch(accent: Accent, selected: Boolean, onSelect: () -> Unit
         } else {
             TeamLogo(accent.name, 26.dp, Modifier)
         }
+    }
+}
+
+@Composable
+private fun Units(
+    settings: Settings,
+    onDistance: (DistanceUnit) -> Unit,
+    onTemperature: (TemperatureUnit) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SegmentedTabs(
+            labels = DistanceUnit.entries.map { it.speedLabel },
+            selected = settings.distanceUnit.ordinal,
+            onSelect = { onDistance(DistanceUnit.entries[it]) },
+            modifier = Modifier
+        )
+        SegmentedTabs(
+            labels = TemperatureUnit.entries.map { it.label },
+            selected = settings.temperatureUnit.ordinal,
+            onSelect = { onTemperature(TemperatureUnit.entries[it]) },
+            modifier = Modifier
+        )
     }
 }
 

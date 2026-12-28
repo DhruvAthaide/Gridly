@@ -7,10 +7,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.shell.GridlyShell
 import com.dhruvathaide.gridly.ui.shell.OpenRequest
 import com.dhruvathaide.gridly.ui.shell.openRequest
@@ -38,7 +40,9 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val settings by appGraph.settings.settings.collectAsStateWithLifecycle()
             GridlyTheme(accent = colorFromHex(settings.accentHex, F1Red)) {
-                GridlyShell(online = appGraph.online, request = pending, onRequestHandled = { pending = null })
+                CompositionLocalProvider(LocalSettings provides settings) {
+                    GridlyShell(online = appGraph.online, request = pending, onRequestHandled = { pending = null })
+                }
             }
         }
     }

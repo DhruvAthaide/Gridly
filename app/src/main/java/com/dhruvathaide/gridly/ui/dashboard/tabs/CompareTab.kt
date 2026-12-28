@@ -2,7 +2,6 @@ package com.dhruvathaide.gridly.ui.dashboard.tabs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dhruvathaide.gridly.data.openf1.LapDto
+import com.dhruvathaide.gridly.domain.DistanceUnit
 import com.dhruvathaide.gridly.domain.Driver
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.TracePoint
@@ -59,6 +60,7 @@ import com.dhruvathaide.gridly.ui.design.DriverAvatar
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.ErrorPanel
 import com.dhruvathaide.gridly.ui.design.LineChart
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SectionHeader
 import com.dhruvathaide.gridly.ui.design.Skeleton
 import com.dhruvathaide.gridly.ui.design.TeamStripe
@@ -72,6 +74,7 @@ import com.dhruvathaide.gridly.ui.theme.TextPrimary
 import com.dhruvathaide.gridly.ui.theme.TextSecondary
 import com.dhruvathaide.gridly.ui.theme.TextTertiary
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Which list is open: a driver or a lap, for one side. */
 private enum class Picker { DRIVER_A, DRIVER_B, LAP_A, LAP_B }
@@ -206,8 +209,11 @@ private fun Traces(data: Compare, onRetry: () -> Unit) {
         EmptyPanel("No telemetry", "OpenF1 has no car data for these laps.", Modifier.fillMaxWidth())
         return
     }
+    val unit: DistanceUnit = LocalSettings.current.distanceUnit
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TraceChart("Speed · km/h", data, sides, 360f) { it.speed }
+        TraceChart("Speed · ${unit.speedLabel}", data, sides, unit.topSpeed) { point ->
+            point.speed?.let { unit.fromKilometres(it.toDouble()).roundToInt() }
+        }
         TraceChart("Throttle · %", data, sides, 100f) { it.throttle }
         TraceChart("Brake · %", data, sides, 100f) { it.brake }
         TraceChart("Gear", data, sides, 8f) { it.gear }
