@@ -138,6 +138,8 @@ fun SettingsScreen() {
                     modifier = Modifier
                 )
             }
+            item(key = "spoiler-header") { SectionHeader("Spoilers", Modifier) {} }
+            item(key = "spoiler") { SpoilerSwitch(settings.spoilerFree, viewModel::setSpoilerFree) }
             item(key = "news-header") { SectionHeader("News sources", Modifier) {} }
             item(key = "news") { Sources(settings.mutedFeeds, viewModel::setFeedMuted) }
             item(key = "data-header") { SectionHeader("Saved data", Modifier) {} }
@@ -309,6 +311,29 @@ private fun Units(
             onSelect = { onTemperature(TemperatureUnit.entries[it]) },
             modifier = Modifier
         )
+    }
+}
+
+@Composable
+private fun SpoilerSwitch(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .cardSurface()
+            .toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Spoiler-free", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+            Text(
+                "Keeps results, standings and headlines covered until you ask to see them.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
+            )
+        }
+        Switch(checked = enabled, onCheckedChange = null)
     }
 }
 

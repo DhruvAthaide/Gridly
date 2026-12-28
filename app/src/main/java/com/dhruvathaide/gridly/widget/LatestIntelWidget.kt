@@ -37,7 +37,9 @@ class LatestIntelWidget : SnapshotWidget() {
         val section: Section<NewsCard>? = snapshot.news
         WidgetFrame("Latest news", section?.asOfMs, accent, openTab(context, Tab.HOME)) {
             val headline: Headline? = section?.card?.headline
+            val hidden: Int? = section?.card?.sessionKey?.takeIf(settings::hides)
             when {
+                hidden != null && headline != null -> SpoilerMessage(hidden)
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.NEWS), openTab(context, Tab.HOME))
                 section.card.isEverySourceOff -> WidgetMessage("Every news source is switched off.", openTab(context, Tab.HOME))
                 headline == null -> WidgetMessage("No headlines right now.", openTab(context, Tab.HOME))

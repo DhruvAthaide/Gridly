@@ -32,7 +32,9 @@ class DriverStandingsWidget : SnapshotWidget() {
         val section: Section<DriversCard>? = snapshot.drivers
         WidgetFrame("Drivers", section?.asOfMs, accent, openTable(context, Table.DRIVERS)) {
             val rows: List<DriverLine> = section?.card?.rows.orEmpty()
+            val hidden: Int? = section?.card?.sessionKey?.takeIf(settings::hides)
             when {
+                hidden != null -> SpoilerMessage(hidden)
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.DRIVERS), openTable(context, Table.DRIVERS))
                 rows.isEmpty() -> WidgetMessage(noTableMessage(section.card.afterRace), openTable(context, Table.DRIVERS))
                 else -> LazyColumn(GlanceModifier.fillMaxSize()) {

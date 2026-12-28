@@ -32,6 +32,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.LiveBoard
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.Session
@@ -47,9 +48,11 @@ import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.ErrorPanel
 import com.dhruvathaide.gridly.ui.design.FreshnessNotice
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
+import com.dhruvathaide.gridly.ui.design.SpoilerCover
 import com.dhruvathaide.gridly.ui.design.StartLightsLoader
 import com.dhruvathaide.gridly.ui.design.sessionZone
 import com.dhruvathaide.gridly.ui.design.slantShape
@@ -138,6 +141,9 @@ private fun PitWall(
         3 -> lapsContent(viewModel)
         else -> radioContent(viewModel)
     }
+    // A session picked from History was asked for, so only the latest one is ever covered.
+    val settings: Settings = LocalSettings.current
+    val covered: Session? = (session as? LoadState.Ready)?.data?.takeIf { leave == null && settings.hides(it.key) }
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -147,7 +153,13 @@ private fun PitWall(
         ) {
             item(key = "header") { Header(session, onHistory, leave, onOpenLive) }
             item(key = "tabs") { SegmentedTabs(TABS, tab, onTab, Modifier) }
-            content()
+            if (covered == null) {
+                content()
+            } else {
+                item(key = "hidden") {
+                    SpoilerCover(covered.key, "The ${covered.title} result is hidden.", Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 }

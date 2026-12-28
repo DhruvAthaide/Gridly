@@ -40,6 +40,7 @@ import com.dhruvathaide.gridly.domain.formatDay
 import com.dhruvathaide.gridly.domain.isInLiveWindow
 import com.dhruvathaide.gridly.domain.phase
 import com.dhruvathaide.gridly.ui.design.CardShape
+import com.dhruvathaide.gridly.ui.design.LocalReveal
 import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.TrackOutline
 import com.dhruvathaide.gridly.ui.design.is24HourClock
@@ -63,6 +64,7 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, onOpenLive: () -> 
         if (phase == SessionPhase.FINISHED) onFinished()
     }
     val clockZone: ClockZone = LocalSettings.current.clockZone
+    val reveal: (Int) -> Unit = LocalReveal.current
     val zone: ZoneId = clockZone.zone(session.trackOffset)
     val accent = MaterialTheme.colorScheme.primary
 
@@ -99,7 +101,11 @@ fun NextSessionCard(session: Session, onFinished: () -> Unit, onOpenLive: () -> 
         )
         if (phase == SessionPhase.UPCOMING) CountdownRow(countdown(now, session.start))
         if (session.isInLiveWindow(now)) {
-            Button(onClick = onOpenLive, modifier = Modifier.fillMaxWidth()) { Text("OPEN LIVE TIMING") }
+            Button(onClick = {
+                    // Asking for live timing is asking to see it.
+                    reveal(session.key)
+                    onOpenLive()
+                }, modifier = Modifier.fillMaxWidth()) { Text("OPEN LIVE TIMING") }
         }
     }
 }

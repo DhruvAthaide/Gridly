@@ -49,7 +49,9 @@ class ConstructorBattleWidget : SnapshotWidget() {
         val section: Section<TeamsCard>? = snapshot.teams
         WidgetFrame("Teams", section?.asOfMs, accent, openTable(context, Table.TEAMS)) {
             val rows: List<TeamLine> = section?.card?.rows.orEmpty()
+            val hidden: Int? = section?.card?.sessionKey?.takeIf(settings::hides)
             when {
+                hidden != null -> SpoilerMessage(hidden)
                 section == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.TEAMS), openTable(context, Table.TEAMS))
                 rows.isEmpty() -> WidgetMessage(noTableMessage(section.card.afterRace), openTable(context, Table.TEAMS))
                 else -> Table(rows)

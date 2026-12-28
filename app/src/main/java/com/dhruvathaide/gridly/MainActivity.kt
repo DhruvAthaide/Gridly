@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dhruvathaide.gridly.ui.design.LocalReveal
 import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.shell.GridlyShell
 import com.dhruvathaide.gridly.ui.shell.OpenRequest
@@ -40,7 +41,10 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val settings by appGraph.settings.settings.collectAsStateWithLifecycle()
             GridlyTheme(accent = colorFromHex(settings.accentHex, F1Red)) {
-                CompositionLocalProvider(LocalSettings provides settings) {
+                CompositionLocalProvider(
+                    LocalSettings provides settings,
+                    LocalReveal provides appGraph.settings::reveal
+                ) {
                     GridlyShell(online = appGraph.online, request = pending, onRequestHandled = { pending = null })
                 }
             }

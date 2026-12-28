@@ -45,7 +45,9 @@ class LivePitWallWidget : SnapshotWidget() {
         val section: Section<PitWallCard>? = snapshot.pitWall
         WidgetFrame("Pit wall", section?.asOfMs, accent, openTab(context, Tab.PIT_WALL)) {
             val card: PitWallCard? = section?.card
+            val hidden: Int? = card?.sessionKey?.takeIf(settings::hides)
             when {
+                hidden != null -> SpoilerMessage(hidden)
                 card == null -> WidgetMessage(emptyMessage(snapshot, WidgetKind.PIT_WALL), openTab(context, Tab.PIT_WALL))
                 card.title.isEmpty() -> WidgetMessage(card.status, openTab(context, Tab.PIT_WALL))
                 else -> Order(card, section.asOfMs, settings.favouriteDriver, accent)

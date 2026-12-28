@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dhruvathaide.gridly.data.audio.Playback
+import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.ClockZone
 import com.dhruvathaide.gridly.domain.GapLog
 import com.dhruvathaide.gridly.domain.LiveBoard
@@ -63,6 +64,7 @@ import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
+import com.dhruvathaide.gridly.ui.design.SpoilerCover
 import com.dhruvathaide.gridly.ui.design.StartLightsLoader
 import com.dhruvathaide.gridly.ui.design.is24HourClock
 import com.dhruvathaide.gridly.ui.design.rememberNow
@@ -99,7 +101,8 @@ fun LivePitWall(
     val gaps: GapLog by viewModel.gaps.collectAsStateWithLifecycle()
     val playback: Playback? by viewModel.playback.collectAsStateWithLifecycle()
     val is24Hour: Boolean = is24HourClock()
-    val clockZone: ClockZone = LocalSettings.current.clockZone
+    val settings: Settings = LocalSettings.current
+    val clockZone: ClockZone = settings.clockZone
 
     // Gaps between cars over a distance only mean something in a race.
     val offered: List<LiveTab> = if (board?.isRace == true) LiveTab.entries else LiveTab.entries - LiveTab.GAPS
@@ -118,6 +121,10 @@ fun LivePitWall(
             if (feed is LoadState.Ready) {
                 if (board == null) {
                     item(key = "waiting") { Waiting(expected, is24Hour) }
+                } else if (settings.hides(board.sessionKey)) {
+                    item(key = "hidden") {
+                        SpoilerCover(board.sessionKey, "Live timing is hidden.", Modifier.fillMaxWidth())
+                    }
                 } else {
                     item(key = "tabs") {
                         SegmentedTabs(offered.map { it.label }, offered.indexOf(tab), { tabName = offered[it].name }, Modifier)

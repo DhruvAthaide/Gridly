@@ -130,6 +130,12 @@ fun WidgetFrame(title: String, asOfMs: Long?, accent: Color, onOpen: Action, con
     }
 }
 
+/** Stands where results would while the user is spoiler-free; a tap shows the session's. */
+@Composable
+fun SpoilerMessage(sessionKey: Int) {
+    WidgetMessage("Spoiler-free\nTap to show", revealAction(sessionKey))
+}
+
 /** A single centred line or two, for loading, empty and error states. */
 @Composable
 fun WidgetMessage(message: String, onClick: Action) {

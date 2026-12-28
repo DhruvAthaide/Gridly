@@ -14,6 +14,7 @@ import com.dhruvathaide.gridly.domain.Session
 import com.dhruvathaide.gridly.domain.SessionPhase
 import com.dhruvathaide.gridly.domain.Tables
 import com.dhruvathaide.gridly.domain.isInLiveWindow
+import com.dhruvathaide.gridly.domain.latestStarted
 import com.dhruvathaide.gridly.domain.liveBoard
 import com.dhruvathaide.gridly.domain.mapData
 import com.dhruvathaide.gridly.domain.mayBeRunning
@@ -67,27 +68,28 @@ private fun Session.toSlot(): RaceSlot =
 
 private suspend fun <C> withTables(
     graph: AppGraph,
-    card: (afterRace: String, Tables) -> C
+    card: (afterRace: String, sessionKey: Int?, Tables) -> C
 ): Loaded<C> = withCalendar(graph) { calendar ->
     val race: Session? = calendar.selection.lastCompletedRace
     if (race == null) {
-        Loaded(Section(card("", Tables(emptyList(), emptyList())), Instant.now().toEpochMilli()), false)
+        Loaded(Section(card("", null, Tables(emptyList(), emptyList())), Instant.now().toEpochMilli()), false)
     } else {
-        graph.repository.championshipTables(race, calendar.sessions).last().toLoaded { card(race.title, it) }
+        graph.repository.championshipTables(race, calendar.sessions).last().toLoaded { card(race.title, race.key, it) }
     }
 }
 
-suspend fun loadDrivers(graph: AppGraph): Loaded<DriversCard> = withTables(graph) { afterRace, tables ->
+suspend fun loadDrivers(graph: AppGraph): Loaded<DriversCard> = withTables(graph) { afterRace, sessionKey, tables ->
     DriversCard(
         afterRace,
+        sessionKey,
         tables.drivers.map {
             DriverLine(it.driver.number, it.position, it.driver.acronym, it.driver.shortName, it.driver.teamColour, it.points)
         }
     )
 }
 
-suspend fun loadTeams(graph: AppGraph): Loaded<TeamsCard> = withTables(graph) { afterRace, tables ->
-    TeamsCard(afterRace, tables.teams.map { TeamLine(it.position, it.teamName, it.teamColour, it.points) })
+suspend fun loadTeams(graph: AppGraph): Loaded<TeamsCard> = withTables(graph) { afterRace, sessionKey, tables ->
+    TeamsCard(afterRace, sessionKey, tables.teams.map { TeamLine(it.position, it.teamName, it.teamColour, it.points) })
 }
 
 /** The running order while a session is on, otherwise the latest result. */
@@ -119,6 +121,7 @@ private fun liveCard(title: String, board: LiveBoard): PitWallCard {
     val laps: String? = board.lap?.let { lap -> board.totalLaps?.let { "Lap $lap/$it" } }
     return PitWallCard(
         title = title,
+        sessionKey = board.sessionKey,
         status = listOfNotNull(board.status.label, laps).joinToString(" · "),
         isLive = board.status.isOngoing,
         rows = board.rows.map { liveLine(it, board.isRace) }
@@ -136,11 +139,11 @@ private fun liveLine(row: LiveDriver, isRace: Boolean): OrderLine {
 
 private suspend fun loadLastResult(graph: AppGraph, session: Session?): Loaded<PitWallCard> {
     if (session == null) {
-        val empty = PitWallCard("", "No session has finished yet", false, emptyList())
+        val empty = PitWallCard("", null, "No session has finished yet", false, emptyList())
         return Loaded(Section(empty, Instant.now().toEpochMilli()), false)
     }
     return graph.repository.result(session).last().toLoaded { rows ->
-        PitWallCard(session.title, "Result", false, rows.map(::resultLine))
+        PitWallCard(session.title, session.key, "Result", false, rows.map(::resultLine))
     }
 }
 
@@ -156,13 +159,16 @@ suspend fun loadNews(graph: AppGraph): Loaded<NewsCard> {
     val muted: Set<String> = graph.settings.settings.value.mutedFeeds
     val sources: List<NewsSource> = NEWS_SOURCES.filter { it.name !in muted }
     if (sources.isEmpty()) {
-        return Loaded(Section(NewsCard(null, true), Instant.now().toEpochMilli()), false)
+        return Loaded(Section(NewsCard(null, null, true), Instant.now().toEpochMilli()), false)
     }
     val state: LoadState<NewsDigest> = graph.news.news(sources, NEWS_MAX_AGE).last()
     val digest: NewsDigest = (state as? LoadState.Ready)?.data ?: return Loaded(null, true)
     // One feed being down is normal; only a refresh that reached none of them needs another attempt.
     val isFailed: Boolean = digest.failedSources.size == sources.size
-    return state.toLoaded { NewsCard(it.articles.firstOrNull()?.toHeadline(), false) }.copy(isFailed = isFailed)
+    val calendar: LoadState<Calendar> = graph.repository.calendarSelection().last()
+    val latest: Session? = (calendar as? LoadState.Ready)?.data?.let { latestStarted(it.sessions, Instant.now()) }
+    return state.toLoaded { NewsCard(it.articles.firstOrNull()?.toHeadline(), latest?.key, false) }
+        .copy(isFailed = isFailed)
 }
 
 private fun NewsArticle.toHeadline(): Headline = Headline(title, source, link, publishedAt?.toEpochMilli())

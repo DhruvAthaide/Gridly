@@ -20,8 +20,13 @@ data class Settings(
     val mutedFeeds: Set<String>,
     val distanceUnit: DistanceUnit,
     val temperatureUnit: TemperatureUnit,
-    val clockZone: ClockZone
-)
+    val clockZone: ClockZone,
+    val spoilerFree: Boolean,
+    /** Sessions whose outcome the user has asked to see while spoiler-free. */
+    val revealedSessions: Set<Int>
+) {
+    fun hides(sessionKey: Int): Boolean = spoilerFree && sessionKey !in revealedSessions
+}
 
 private const val PREFS_NAME = "gridly_settings"
 private const val KEY_DRIVER = "favourite_driver_number"
@@ -31,6 +36,8 @@ private const val KEY_USER_NAME = "user_name"
 private const val KEY_DISTANCE_UNIT = "distance_unit"
 private const val KEY_TEMPERATURE_UNIT = "temperature_unit"
 private const val KEY_CLOCK_ZONE = "clock_zone"
+private const val KEY_SPOILER_FREE = "spoiler_free"
+private const val KEY_REVEALED = "revealed_sessions"
 
 // Where versions before 1.1 kept the profile name and team colour.
 private const val OLD_PREFS_NAME = "gridly_prefs"
@@ -89,6 +96,17 @@ class SettingsStore(context: Context) {
         state.update { it.copy(clockZone = zone) }
     }
 
+    fun setSpoilerFree(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_SPOILER_FREE, enabled) }
+        state.update { it.copy(spoilerFree = enabled) }
+    }
+
+    fun reveal(sessionKey: Int) {
+        val updated: Set<Int> = state.value.revealedSessions + sessionKey
+        prefs.edit { putStringSet(KEY_REVEALED, updated.map(Int::toString).toSet()) }
+        state.update { it.copy(revealedSessions = updated) }
+    }
+
     /** Copies the profile name and a chosen team colour once. The old favourite was a surname and is dropped. */
     private fun adoptOldSettings(old: SharedPreferences) {
         val name: String? = old.getString(OLD_KEY_NAME, null)?.takeIf { it != OLD_DEFAULT_NAME }
@@ -107,6 +125,8 @@ class SettingsStore(context: Context) {
         distanceUnit = prefs.getString(KEY_DISTANCE_UNIT, null)?.let(DistanceUnit::valueOf) ?: DistanceUnit.KILOMETRES,
         temperatureUnit = prefs.getString(KEY_TEMPERATURE_UNIT, null)?.let(TemperatureUnit::valueOf)
             ?: TemperatureUnit.CELSIUS,
-        clockZone = prefs.getString(KEY_CLOCK_ZONE, null)?.let(ClockZone::valueOf) ?: ClockZone.YOURS
+        clockZone = prefs.getString(KEY_CLOCK_ZONE, null)?.let(ClockZone::valueOf) ?: ClockZone.YOURS,
+        spoilerFree = prefs.getBoolean(KEY_SPOILER_FREE, false),
+        revealedSessions = prefs.getStringSet(KEY_REVEALED, null)?.map(String::toInt)?.toSet() ?: emptySet()
     )
 }

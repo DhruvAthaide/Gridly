@@ -59,6 +59,7 @@ import com.dhruvathaide.gridly.ui.design.FreshnessNotice
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SegmentedTabs
 import com.dhruvathaide.gridly.ui.design.SkeletonList
+import com.dhruvathaide.gridly.ui.design.SpoilerCover
 import com.dhruvathaide.gridly.ui.design.TeamLogo
 import com.dhruvathaide.gridly.ui.design.TeamStripe
 import com.dhruvathaide.gridly.ui.design.cardSurface
@@ -113,7 +114,12 @@ fun StandingsScreen(requestedTable: Table?, onTableShown: () -> Unit) {
                     }
                     val rows: Boolean = ready != null &&
                         (if (page == 0) ready.data.drivers.isNotEmpty() else ready.data.teams.isNotEmpty())
-                    if (ready == null || !rows) {
+                    if (ready != null && settings.hides(ready.session.key)) {
+                        item(key = "hidden") {
+                            val message = "The table after the ${ready.session.title} is hidden."
+                            SpoilerCover(ready.session.key, message, Modifier.fillMaxWidth())
+                        }
+                    } else if (ready == null || !rows) {
                         item(key = "empty") {
                             EmptyPanel("No standings yet", "The table appears after the first race.", Modifier.fillMaxWidth())
                         }
@@ -138,7 +144,9 @@ fun StandingsScreen(requestedTable: Table?, onTableShown: () -> Unit) {
         }
     }
 
-    val open: DriverStanding? = data?.drivers?.firstOrNull { it.driver.number == selected }
+    val race: ForSession<Tables>? = (tables as? LoadState.Ready)?.data
+    val isHidden: Boolean = race != null && settings.hides(race.session.key)
+    val open: DriverStanding? = data?.drivers?.firstOrNull { !isHidden && it.driver.number == selected }
     if (open != null) {
         val race: LoadState<DriverRace?> by viewModel.driverRace.collectAsStateWithLifecycle()
         DriverSheet(

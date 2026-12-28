@@ -82,6 +82,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         graph.settings.setClockZone(zone)
     }
 
+    fun setSpoilerFree(enabled: Boolean) {
+        graph.settings.setSpoilerFree(enabled)
+    }
+
     fun setAccent(hex: String) {
         graph.settings.setAccent(hex)
     }

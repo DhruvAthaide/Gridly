@@ -95,6 +95,10 @@ internal fun parseOffset(value: String?): ZoneOffset {
     return ZoneOffset.of(signed)
 }
 
+/** The session most recently under way, which is what fresh headlines are about. */
+fun latestStarted(sessions: List<Session>, now: Instant): Session? =
+    sessions.filter { !it.isCancelled && it.start <= now }.maxByOrNull { it.start }
+
 data class SessionSelection(
     /** The session in progress, or else the next one. */
     val current: Session?,

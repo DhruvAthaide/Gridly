@@ -34,16 +34,20 @@ import com.dhruvathaide.gridly.data.settings.Settings
 import com.dhruvathaide.gridly.domain.LoadState
 import com.dhruvathaide.gridly.domain.ResultRow
 import com.dhruvathaide.gridly.domain.Session
+import com.dhruvathaide.gridly.domain.latestStarted
 import com.dhruvathaide.gridly.ui.common.Calendar
 import com.dhruvathaide.gridly.ui.common.ForSession
 import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
 import com.dhruvathaide.gridly.ui.design.EmptyPanel
 import com.dhruvathaide.gridly.ui.design.LoadContent
+import com.dhruvathaide.gridly.ui.design.LocalSettings
 import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
 import com.dhruvathaide.gridly.ui.design.SectionHeader
 import com.dhruvathaide.gridly.ui.design.Skeleton
+import com.dhruvathaide.gridly.ui.design.SpoilerCover
 import com.dhruvathaide.gridly.ui.design.slantShape
 import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import java.time.Instant
 
 /** Width from which the next session and the last race sit side by side. */
 private val TWO_COLUMNS_FROM: Dp = 640.dp
@@ -83,7 +87,16 @@ fun HomeScreen(onNewsClick: (String) -> Unit, onOpenLive: () -> Unit) {
                     TextButton(onClick = { filtering = true }) { Text("SOURCES") }
                 }
             }
-            newsItems(news, settings.mutedFeeds, viewModel::retry, onNewsClick)
+            val latest: Session? = (schedule as? LoadState.Ready)?.data?.let { latestStarted(it.sessions, Instant.now()) }
+            when {
+                // Held back until the calendar says which session the headlines could give away.
+                settings.spoilerFree && schedule is LoadState.Loading ->
+                    item(key = "news-waiting") { Skeleton(96.dp, Modifier.fillMaxWidth()) }
+                latest != null && settings.hides(latest.key) -> item(key = "news-hidden") {
+                    SpoilerCover(latest.key, "Headlines could give away the ${latest.title}.", Modifier.fillMaxWidth())
+                }
+                else -> newsItems(news, settings.mutedFeeds, viewModel::retry, onNewsClick)
+            }
         }
     }
 
@@ -123,6 +136,8 @@ private fun LastRaceSection(lastRace: LoadState<ForSession<List<ResultRow>>?>, o
     LoadContent(lastRace, onRetry, modifier, loading = { Skeleton(240.dp, Modifier.fillMaxWidth()) }) { race ->
         if (race == null) {
             EmptyPanel("No races yet", "The first result appears after the first race.", Modifier.fillMaxWidth())
+        } else if (LocalSettings.current.hides(race.session.key)) {
+            SpoilerCover(race.session.key, "The ${race.session.title} result is hidden.", Modifier.fillMaxWidth())
         } else {
             PodiumCard(race.session, race.data, Modifier.fillMaxWidth())
         }

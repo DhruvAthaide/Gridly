@@ -38,13 +38,13 @@ data class DriverLine(
 
 /** [afterRace] is empty before the first race has been run. */
 @Serializable
-data class DriversCard(val afterRace: String, val rows: List<DriverLine>)
+data class DriversCard(val afterRace: String, val sessionKey: Int?, val rows: List<DriverLine>)
 
 @Serializable
 data class TeamLine(val position: Int, val name: String, val colour: String?, val points: Double)
 
 @Serializable
-data class TeamsCard(val afterRace: String, val rows: List<TeamLine>)
+data class TeamsCard(val afterRace: String, val sessionKey: Int?, val rows: List<TeamLine>)
 
 @Serializable
 data class OrderLine(
@@ -57,10 +57,21 @@ data class OrderLine(
 )
 
 @Serializable
-data class PitWallCard(val title: String, val status: String, val isLive: Boolean, val rows: List<OrderLine>)
+data class PitWallCard(
+    val title: String,
+    val sessionKey: Int?,
+    val status: String,
+    val isLive: Boolean,
+    val rows: List<OrderLine>
+)
 
 @Serializable
 data class Headline(val title: String, val source: String, val link: String, val publishedAtMs: Long?)
 
 @Serializable
-data class NewsCard(val headline: Headline?, val isEverySourceOff: Boolean)
+data class NewsCard(
+    val headline: Headline?,
+    /** The session the headline could give away. */
+    val sessionKey: Int?,
+    val isEverySourceOff: Boolean
+)
