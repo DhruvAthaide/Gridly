@@ -1,0 +1,261 @@
+[
+{
+"date": "2026-12-05T13:47:55.958000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 1,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:03:16.728000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 3,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:03:30.998000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 5,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:03:43.156000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 7,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:04:38.202000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 7,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:07:01.615000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 9,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:07:16.936000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 11,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:07:28.581000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 13,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:07:53.938000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 6,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:08:08.654000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 8,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:27:37.618000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 10,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:27:48.838000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 12,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:27:55.375000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 14,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:28:40.434000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 6,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:28:46.912000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 8,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:29:18.036000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 10,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:29:42.068000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 12,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:29:55.375000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 14,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:30:15.974000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 6,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:30:38.477000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 8,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:30:45.805000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 10,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:32:36.068000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 10,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:41:15.715000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 12,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:41:38.530000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 2,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:46:40.025000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 4,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:56:34.566000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 6,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:56:39.058000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 8,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:56:48.150000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 3,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:57:17.914000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 5,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:58:19.757000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 7,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:58:30.572000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 9,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:58:43.547000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 4,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:59:40.930000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 6,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:59:50.105000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 8,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T14:59:59.838000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 3,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T15:00:19.443000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 5,
+"driver_number": 1
+},
+{
+"date": "2026-12-05T15:06:44.597000+00:00",
+"session_key": 11432,
+"meeting_key": 1302,
+"position": 7,
+"driver_number": 1
+}
+]

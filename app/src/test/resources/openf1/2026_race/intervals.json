@@ -1,0 +1,250 @@
+[
+{
+"date": "2026-12-06T13:03:36.343000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 1.301,
+"interval": 0.36,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:06:08.542000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 7.998,
+"interval": 0.733,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:08:18.204000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"gap_to_leader": 6.973,
+"interval": 1.039,
+"driver_number": 1
+},
+{
+"date": "2026-12-06T13:10:20.439000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 7.715,
+"interval": 1.749,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:12:31.111000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 7.725,
+"interval": 1.374,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:14:33.008000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 8.227,
+"interval": 1.275
+},
+{
+"date": "2026-12-06T13:16:46.737000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 8.261,
+"interval": 0.811
+},
+{
+"date": "2026-12-06T13:18:52.876000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 9.071,
+"interval": 0.867
+},
+{
+"date": "2026-12-06T13:20:58.413000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 9.531,
+"interval": 0.955
+},
+{
+"date": "2026-12-06T13:23:10.513000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 9.842,
+"interval": 0.639
+},
+{
+"date": "2026-12-06T13:25:13.234000+00:00",
+"session_key": 11436,
+"gap_to_leader": 10.245,
+"meeting_key": 1302,
+"driver_number": 1,
+"interval": 0.812
+},
+{
+"date": "2026-12-06T13:27:24.435000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"interval": 4.133,
+"gap_to_leader": 4.932
+},
+{
+"date": "2026-12-06T13:29:28.736000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 6.45,
+"interval": 5.683
+},
+{
+"date": "2026-12-06T13:31:42.706000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"interval": 6.03,
+"gap_to_leader": 6.719
+},
+{
+"date": "2026-12-06T13:33:49.857000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"meeting_key": 1302,
+"interval": 6.131,
+"gap_to_leader": 6.131
+},
+{
+"date": "2026-12-06T13:35:52.327000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"gap_to_leader": 6.126,
+"interval": 6.126
+},
+{
+"date": "2026-12-06T13:38:04.080000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"meeting_key": 1302,
+"interval": 6.036,
+"gap_to_leader": 6.036
+},
+{
+"date": "2026-12-06T13:40:18.574000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"meeting_key": 1302,
+"interval": 6.027,
+"gap_to_leader": 6.027
+},
+{
+"date": "2026-12-06T13:42:30.585000+00:00",
+"session_key": 11436,
+"meeting_key": 1302,
+"driver_number": 1,
+"interval": 5.548,
+"gap_to_leader": 5.548
+},
+{
+"date": "2026-12-06T13:44:32.867000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 5.096,
+"interval": 5.096,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:46:50.917000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 5.067,
+"interval": 5.067,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:48:58.528000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 5.487,
+"interval": 5.487,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:51:50.199000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 27.205,
+"interval": 0.794,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:53:50.713000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 23.785,
+"interval": 3.362,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:56:02.170000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 4.907,
+"interval": 4.907,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T13:58:06.484000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"meeting_key": 1302,
+"interval": 1.95,
+"gap_to_leader": 1.95
+},
+{
+"date": "2026-12-06T14:22:34.836000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 1.379,
+"interval": 1.379,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T14:24:46.755000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 3.668,
+"interval": 0.323,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T14:26:49.622000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 5.387,
+"interval": 2.21,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T14:29:01.602000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 5.204,
+"interval": 2.64,
+"meeting_key": 1302
+},
+{
+"date": "2026-12-06T14:31:09.872000+00:00",
+"session_key": 11436,
+"driver_number": 1,
+"gap_to_leader": 8.739,
+"interval": 6.536,
+"meeting_key": 1302
+}
+]
