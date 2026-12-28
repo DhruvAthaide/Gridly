@@ -1,331 +1,257 @@
 package com.dhruvathaide.gridly.ui.standings
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
-import com.dhruvathaide.gridly.R
-import com.dhruvathaide.gridly.data.MockDataProvider
-import com.dhruvathaide.gridly.ui.components.ConstructorsStandingsChart
-import com.dhruvathaide.gridly.ui.theme.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhruvathaide.gridly.data.settings.Settings
+import com.dhruvathaide.gridly.domain.DriverStanding
+import com.dhruvathaide.gridly.domain.LoadState
+import com.dhruvathaide.gridly.domain.Session
+import com.dhruvathaide.gridly.domain.TeamStanding
+import com.dhruvathaide.gridly.domain.formatDay
+import com.dhruvathaide.gridly.domain.formatPoints
+import com.dhruvathaide.gridly.ui.common.ForSession
+import com.dhruvathaide.gridly.ui.design.CONTENT_MAX_WIDTH
+import com.dhruvathaide.gridly.ui.design.CardShape
+import com.dhruvathaide.gridly.ui.design.DriverAvatar
+import com.dhruvathaide.gridly.ui.design.EmptyPanel
+import com.dhruvathaide.gridly.ui.design.ErrorPanel
+import com.dhruvathaide.gridly.ui.design.FitText
+import com.dhruvathaide.gridly.ui.design.FreshnessNotice
+import com.dhruvathaide.gridly.ui.design.SCREEN_PADDING
+import com.dhruvathaide.gridly.ui.design.SegmentedTabs
+import com.dhruvathaide.gridly.ui.design.SkeletonList
+import com.dhruvathaide.gridly.ui.design.TeamLogo
+import com.dhruvathaide.gridly.ui.design.TeamStripe
+import com.dhruvathaide.gridly.ui.design.cardSurface
+import com.dhruvathaide.gridly.ui.design.teamColor
+import com.dhruvathaide.gridly.ui.theme.NeonGreen
+import com.dhruvathaide.gridly.ui.theme.SurfaceElevated
+import com.dhruvathaide.gridly.ui.theme.TextPrimary
+import com.dhruvathaide.gridly.ui.theme.TextSecondary
+import com.dhruvathaide.gridly.ui.theme.TextTertiary
+import java.time.ZoneId
 
 @Composable
-fun StandingsScreen(
-    viewModel: com.dhruvathaide.gridly.ui.MainViewModel,
-    onDriverClick: (MockDataProvider.DriverStanding) -> Unit
-) {
-    val state by viewModel.uiState.collectAsState()
-    var selectedTab by remember { mutableStateOf(0) }
+fun StandingsScreen() {
+    val viewModel: StandingsViewModel = viewModel()
+    val tables: LoadState<ForSession<Tables>?> by viewModel.tables.collectAsStateWithLifecycle()
+    val settings: Settings by viewModel.settings.collectAsStateWithLifecycle()
+    val selected: Int? by viewModel.selected.collectAsStateWithLifecycle()
+    var page: Int by rememberSaveable { mutableIntStateOf(0) }
+    val data: Tables? = (tables as? LoadState.Ready)?.data?.data
 
-    val driverStandings = state.driverStandings
-    val constructorStandings = state.constructorStandings
-    val isEmpty = driverStandings.isEmpty() && constructorStandings.isEmpty()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DarkAsphalt)
-            .statusBarsPadding()
-    ) {
-        // Header
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxSize(),
+            contentPadding = PaddingValues(SCREEN_PADDING),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .width(3.dp)
-                        .height(22.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(F1Red)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = stringResource(R.string.title_standings),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = Color.Transparent,
-                contentColor = TextPrimary,
-                indicator = { tabPositions ->
-                    TabRowDefaults.Indicator(
-                        Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                        color = F1Red,
-                        height = 2.dp
-                    )
-                },
-                divider = { HorizontalDivider(color = BorderSubtle) }
-            ) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = {
-                        Text(
-                            text = "DRIVERS",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (selectedTab == 0) TextPrimary else TextTertiary,
-                            fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = {
-                        Text(
-                            text = "CONSTRUCTORS",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (selectedTab == 1) TextPrimary else TextTertiary,
-                            fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                )
-            }
-        }
-
-        if (isEmpty) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(bottom = 80.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_flag_checkered),
-                        contentDescription = null,
-                        tint = TextTertiary,
-                        modifier = Modifier.size(56.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "SEASON PENDING",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextSecondary,
-                        letterSpacing = 2.sp
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "AWAITING RACE DATA",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = F1Red
-                    )
+            item(key = "title") {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("CHAMPIONSHIP", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
+                    SegmentedTabs(listOf("Drivers", "Teams"), page, { page = it }, Modifier)
                 }
             }
-        } else {
-            if (selectedTab == 0) {
-                DriverStandingsList(driverStandings, onDriverClick)
-            } else {
-                ConstructorsStandingsChart(constructorStandings)
+            when (val state: LoadState<ForSession<Tables>?> = tables) {
+                LoadState.Loading -> item(key = "loading") { SkeletonList(8, 68.dp, Modifier.fillMaxWidth()) }
+                is LoadState.Failed -> item(key = "failed") {
+                    ErrorPanel(state.message, viewModel::retry, Modifier.fillMaxWidth())
+                }
+                is LoadState.Ready -> {
+                    val ready: ForSession<Tables>? = state.data
+                    item(key = "status") {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FreshnessNotice(state.asOf, state.isRefreshing, state.refreshError, viewModel::retry)
+                            if (ready != null) AsOfCaption(ready.session)
+                        }
+                    }
+                    val rows: Boolean = ready != null &&
+                        (if (page == 0) ready.data.drivers.isNotEmpty() else ready.data.teams.isNotEmpty())
+                    if (ready == null || !rows) {
+                        item(key = "empty") {
+                            EmptyPanel("No standings yet", "The table appears after the first race.", Modifier.fillMaxWidth())
+                        }
+                    } else if (page == 0) {
+                        val leader: Double = ready.data.drivers.first().points
+                        items(ready.data.drivers, key = { "driver-${it.driver.number}" }) { standing ->
+                            DriverRow(
+                                standing = standing,
+                                share = share(standing.points, leader),
+                                favourite = standing.driver.number == settings.favouriteDriver,
+                                onClick = { viewModel.select(standing.driver.number) }
+                            )
+                        }
+                    } else {
+                        val leader: Double = ready.data.teams.first().points
+                        items(ready.data.teams, key = { "team-${it.teamName}" }) { standing ->
+                            TeamRow(standing, share(standing.points, leader))
+                        }
+                    }
+                }
             }
         }
     }
-}
 
-@Composable
-fun DriverStandingsList(
-    standings: List<MockDataProvider.DriverStanding>,
-    onDriverClick: (MockDataProvider.DriverStanding) -> Unit
-) {
-    val top3 = standings.take(3)
-    val rest = standings.drop(3)
-
-    LazyColumn(
-        contentPadding = PaddingValues(bottom = 80.dp),
-        modifier = Modifier.padding(horizontal = 16.dp)
-    ) {
-        item {
-            HeroPodium(top3)
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("POS", color = TextTertiary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(32.dp))
-                Text("DRIVER", color = TextTertiary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                Text("PTS", color = TextTertiary, style = MaterialTheme.typography.labelSmall)
-            }
-            HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
-        }
-
-        items(rest) { standing ->
-            DriverRow(standing, onDriverClick)
-        }
+    val open: DriverStanding? = data?.drivers?.firstOrNull { it.driver.number == selected }
+    if (open != null) {
+        val race: LoadState<DriverRace?> by viewModel.driverRace.collectAsStateWithLifecycle()
+        DriverSheet(
+            standing = open,
+            race = race,
+            favourite = open.driver.number == settings.favouriteDriver,
+            onRetry = viewModel::retry,
+            onFavourite = viewModel::setFavourite,
+            onDismiss = { viewModel.select(null) }
+        )
     }
 }
 
-@Composable
-fun HeroPodium(top3: List<MockDataProvider.DriverStanding>) {
-    if (top3.size < 3) return
-    val p1 = top3[0]
-    val p2 = top3[1]
-    val p3 = top3[2]
+private fun share(points: Double, leader: Double): Float =
+    if (leader <= 0.0) 0f else (points / leader).toFloat().coerceIn(0f, 1f)
 
+@Composable
+private fun AsOfCaption(session: Session) {
+    val day: String = formatDay(session.start, ZoneId.systemDefault())
+    Text(
+        text = "${session.year} season · after the ${session.title}, $day",
+        style = MaterialTheme.typography.bodySmall,
+        color = TextTertiary
+    )
+}
+
+@Composable
+private fun DriverRow(standing: DriverStanding, share: Float, favourite: Boolean, onClick: () -> Unit) {
+    val colour: Color = teamColor(standing.driver.teamColour)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp)
-            .padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.Bottom
-    ) {
-        PodiumStep(p2, 2, Modifier.weight(1f).height(140.dp), Color(0xFFC0C0C0))
-        PodiumStep(p1, 1, Modifier.weight(1.2f).height(180.dp), Color(0xFFFFD700))
-        PodiumStep(p3, 3, Modifier.weight(1f).height(110.dp), Color(0xFFCD7F32))
-    }
-}
-
-@Composable
-fun PodiumStep(standing: MockDataProvider.DriverStanding, rank: Int, modifier: Modifier, accentColor: Color) {
-    val teamColor = try {
-        Color(android.graphics.Color.parseColor("#${standing.driver.teamColour}"))
-    } catch (e: Exception) { Color.Gray }
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Position Badge
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(accentColor),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "$rank",
-                color = Color.Black,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Black
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        // Bar
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(teamColor.copy(alpha = 0.85f), teamColor.copy(alpha = 0.25f))
-                    )
-                )
-                .border(1.dp, teamColor.copy(alpha = 0.3f), RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top
-            ) {
-                Text(
-                    text = standing.driver.nameAcronym,
-                    color = TextPrimary,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "${standing.points}",
-                    color = TextSecondary,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun DriverRow(
-    standing: MockDataProvider.DriverStanding,
-    onClick: (MockDataProvider.DriverStanding) -> Unit
-) {
-    val teamColor = try {
-        Color(android.graphics.Color.parseColor("#${standing.driver.teamColour}"))
-    } catch (e: Exception) { Color.Gray }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick(standing) }
-            .padding(vertical = 12.dp),
+            .height(IntrinsicSize.Min)
+            .cardSurface()
+            .then(if (favourite) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CardShape) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 8.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = "${standing.position}",
-            color = TextPrimary,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.width(32.dp),
-            fontWeight = FontWeight.Bold
-        )
-
-        // Team Color Strip
-        Box(
-            modifier = Modifier
-                .width(3.dp)
-                .height(28.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(teamColor)
-        )
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
+        Position(standing.position)
+        TeamStripe(colour)
+        // On a narrow screen with large text the name needs the room the photo takes.
+        val crowded: Boolean = LocalConfiguration.current.screenWidthDp < 360 && LocalDensity.current.fontScale >= 1.5f
+        if (!crowded) DriverAvatar(standing.driver, 40.dp, Modifier)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            FitText(standing.driver.shortName, MaterialTheme.typography.titleMedium, TextPrimary, TextAlign.Start, 1, Modifier)
             Text(
-                text = standing.driver.fullName.uppercase(),
-                color = TextPrimary,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = standing.driver.teamName ?: "",
-                color = TextTertiary,
+                text = standing.driver.teamName.ifEmpty { "Car ${standing.driver.number}" },
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 11.sp
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
+            PointsBar(share, colour)
         }
+        PointsColumn(standing.points, standing.pointsGained, standing.gapToLeader)
+    }
+}
 
+@Composable
+private fun TeamRow(standing: TeamStanding, share: Float) {
+    val colour: Color = teamColor(standing.teamColour)
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).cardSurface()
+            .padding(start = 8.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Position(standing.position)
+        TeamStripe(colour)
+        TeamLogo(standing.teamName, 32.dp, Modifier)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = standing.teamName,
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            PointsBar(share, colour)
+        }
+        PointsColumn(standing.points, standing.pointsGained, standing.gapToLeader)
+    }
+}
+
+@Composable
+private fun Position(position: Int) {
+    Text(
+        text = "$position",
+        style = MaterialTheme.typography.titleLarge,
+        color = if (position <= 3) TextPrimary else TextTertiary,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier.widthIn(min = 28.dp)
+    )
+}
+
+@Composable
+private fun PointsBar(share: Float, colour: Color) {
+    var grown: Boolean by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { grown = true }
+    val width: Float by animateFloatAsState(if (grown) share else 0f, tween(700), label = "points")
+    Box(Modifier.fillMaxWidth().height(3.dp).clip(CardShape).background(SurfaceElevated)) {
+        Box(Modifier.fillMaxWidth(width).fillMaxHeight().background(colour))
+    }
+}
+
+/** Points, what the last race added, and the distance to the leader. */
+@Composable
+private fun PointsColumn(points: Double, gained: Double, gap: Double) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(formatPoints(points), style = MaterialTheme.typography.titleLarge, color = TextPrimary, maxLines = 1)
+        if (gained > 0.0) {
+            Text("+${formatPoints(gained)}", style = MaterialTheme.typography.labelSmall, color = NeonGreen)
+        }
         Text(
-            text = "${standing.points} PTS",
-            color = CyberCyan,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp
+            text = if (gap <= 0.0) "LEADER" else "-${formatPoints(gap)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextTertiary
         )
     }
-    HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
 }
