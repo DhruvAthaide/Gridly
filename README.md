@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/DhruvAthaide/Gridly/releases/latest/download/Gridly.apk"><img src="https://img.shields.io/badge/Download-APK-ff2d20?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK"></a>
+</p>
+
+<p align="center">
   <a href="#screenshots">Screenshots</a> ·
   <a href="#what-you-get">Features</a> ·
   <a href="#get-it-on-your-phone">Install</a> ·
@@ -26,7 +30,7 @@
 
 Before a race weekend, Gridly counts down to the next session. While a session is running it shows the order, gaps, tyres and race control messages. Afterwards you can go through it lap by lap, down to where one driver braked later than another.
 
-[Build it and try it](#get-it-on-your-phone). If you like it, a star helps other fans find it.
+[Download it and try it](https://github.com/DhruvAthaide/Gridly/releases/latest/download/Gridly.apk). If you like it, a star helps other fans find it.
 
 ## Screenshots
 
@@ -131,7 +135,12 @@ It connects to [OpenF1](https://openf1.org), Formula 1's live timing feed and th
 
 ## Get it on your phone
 
-There is no store listing or packaged release yet, so for now you build it yourself. It takes a few commands.
+1. On your Android phone, download [Gridly.apk](https://github.com/DhruvAthaide/Gridly/releases/latest/download/Gridly.apk) from the [latest release](https://github.com/DhruvAthaide/Gridly/releases/latest).
+2. Open the file and allow installs from your browser when Android asks.
+
+You need Android 8.0 or newer.
+
+### Build it yourself
 
 **You need**
 
